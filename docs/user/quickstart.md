@@ -1,7 +1,7 @@
 # Quickstart
 
 !!! example "Jupyter Notebook"
-    Download the runnable example for this page: [`quickstart.ipynb`](../notebooks/quickstart.ipynb)
+    Download the runnable example for this page: [`quickstart.ipynb`](notebooks/quickstart.ipynb)
 
 ## Prerequisites
 
@@ -11,8 +11,8 @@ Install the package and link DETCHEM binaries (and activate a license if needed)
 
 A **driver** is the Python wrapper around one DETCHEM binary (Batch, PBR, Channel, Equil, Surfprobe, …). You give it:
 
-1. a [`SpeciesDatabase`](../basics/species_database.md) (thermochemistry),
-2. optionally a [`SurfaceMechanism`](../basics/surface_mechanism.md) (surface kinetics),
+1. a [`SpeciesDatabase`](basics/species_database.md) (thermochemistry),
+2. optionally a [`SurfaceMechanism`](basics/surface_mechanism.md) (surface kinetics),
 3. simulation `parameters` for that binary, such as reactor geometry and inlet conditions, which match the detchem parameters 1:1
 
 With the instantiated driver, call `.run()`. The driver writes DETCHEM input files, executes the binary, and returns a structured result.
@@ -20,17 +20,17 @@ With the instantiated driver, call `.run()`. The driver writes DETCHEM input fil
 
 ## Load a packaged mechanism
 For this example we will use a microkinetic model for CO methanation over nickel, which is already provided by `py-detchem`.
-We import the `SurfaceMechanism` class and call `.load()` which accesses the prepackaged mechanism. In this case the methanation mechanism can be loaded via `"CO_Methanation_over_Ni"` (see [Packaged Mechanisms](../utils/packaged_mechanisms.md) for catalog ID).
+We import the `SurfaceMechanism` class and call `.load()` which accesses the prepackaged mechanism. In this case the methanation mechanism can be loaded via `"CO_Methanation_over_Ni"` (see [Packaged Mechanisms](utils/packaged_mechanisms.md) for catalog ID).
 ```python
 from detchem.Kinetics.SurfaceMechanism import SurfaceMechanism
 
 mech = SurfaceMechanism.load("CO_Methanation_over_Ni")
 spec_db = mech.species_database
 ```
-The [SurfaceMechanism](../basics/surface_mechanism.md) describes the surface kinetics. There always is a [SpeciesDatabase](../basics/species_database.md) attached, which describes the thermochemistry of the different species.
+The [SurfaceMechanism](basics/surface_mechanism.md) describes the surface kinetics. There always is a [SpeciesDatabase](basics/species_database.md) attached, which describes the thermochemistry of the different species.
 
 ## Run your first simulation: Batch
-Now that we have access to out mechanism we can run our first reactor model. [DETCHEM$^{\text{BATCH}}$](../guides/batch.md) integrates a **zero-dimensional** (well-mixed) reactor in **time**.
+Now that we have access to out mechanism we can run our first reactor model. [DETCHEM$^{\text{BATCH}}$](guides/batch.md) integrates a **zero-dimensional** (well-mixed) reactor in **time**.
 Gas composition evolves under a prescribed volume or pressure profile and a temperature profile (or adiabatic / isenthalpic const-quantity modes). With a surface mechanism attached, catalytic chemistry will proceed through the geometric surface area `A/m2`.
 
 A minimal isothermal, constant-volume case:
@@ -92,7 +92,7 @@ df_x.plot(
 
 ![Gas mole fractions vs time](assets/getting_started/quickstart/batch_mole_fraction.png){ width="60%" }
 
-For full Batch outputs and API details see the [Batch guide](../guides/batch.md).
+For full Batch outputs and API details see the [Batch guide](guides/batch.md).
 
 ## Richer case: PBR
 
@@ -264,11 +264,11 @@ df_tdrc.plot(
 
 ![Axial TDRC for CH4](assets/getting_started/quickstart/pbr_tdrc_CH4.png){ width="60%" }
 
-`CO-Ni` has the largest |TDRC|. Kinetic DRC instead highlights CHₓ hydrogenation steps — see the [PBR guide](../guides/pbr.md) for that analysis.
+`CO-Ni` has the largest |TDRC|. Kinetic DRC instead highlights CHₓ hydrogenation steps — see the [PBR guide](guides/pbr.md) for that analysis.
 
 ## Modify thermo and compare on PBR
 
-Because TDRC points to `CO-Ni`, we next change its formation enthalpy. The general recipe is under [SurfaceMechanism](../basics/surface_mechanism.md).
+Because TDRC points to `CO-Ni`, we next change its formation enthalpy. The general recipe is under [SurfaceMechanism](basics/surface_mechanism.md).
 
 First, separate all reactions into forward and reverse pairs. Use a deep copy so the original mechanism stays unchanged:
 
@@ -343,7 +343,7 @@ In this quickstart you learned how to:
 
 ## Next steps
 
-- [Batch guide](../guides/batch.md) — more Batch outputs and workflows
-- [PBR guide](../guides/pbr.md) — packed-bed API overview
-- [SurfaceMechanism](../basics/surface_mechanism.md) — inspect reactions, edit thermo, restore reverse kinetics
-- [Running Simulations](../basics/running_simulations.md) — `.run()`, results, caching, cleanup
+- [Batch guide](guides/batch.md) — more Batch outputs and workflows
+- [PBR guide](guides/pbr.md) — packed-bed API overview
+- [SurfaceMechanism](basics/surface_mechanism.md) — inspect reactions, edit thermo, restore reverse kinetics
+- [Running Simulations](basics/running_simulations.md) — `.run()`, results, caching, cleanup

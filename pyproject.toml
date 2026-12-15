@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-docs = ["mkdocs-material"]
+docs = ["zensical"]
 dev = [
     "pytest",
     "jupyter",

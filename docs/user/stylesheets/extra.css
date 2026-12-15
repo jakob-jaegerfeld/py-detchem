@@ -1,15 +1,23 @@
-/* Use quote-grey for example admonitions (notebook callouts). */
+/* Make the `example` callout have the same gray color as the `quote` callout, so that references to the jupyter notebook do not look so prominent. */
 .md-typeset .admonition.example,
 .md-typeset details.example {
   border-color: #9e9e9e;
+  background-color: #9e9e9e1a;
 }
 
-.md-typeset .example > .admonition-title,
-.md-typeset .example > summary {
-  background-color: rgba(158, 158, 158, 0.1);
+.md-typeset .admonition.example:focus-within,
+.md-typeset details.example:focus-within {
+  box-shadow: 0 0 0 0.2rem #9e9e9e1a;
 }
 
 .md-typeset .example > .admonition-title::before,
 .md-typeset .example > summary::before {
   background-color: #9e9e9e;
+  -webkit-mask-image: var(--md-admonition-icon--quote);
+  mask-image: var(--md-admonition-icon--quote);
+}
+
+.md-typeset .example > .admonition-title::after,
+.md-typeset .example > summary::after {
+  color: #9e9e9e;
 }

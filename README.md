@@ -118,7 +118,7 @@ python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 ```
 
-2. Install in editable mode with developer dependencies (pytest, jupyter, mkdocs):
+2. Install in editable mode with developer dependencies (pytest, jupyter, docs):
 ```shell
 pip install -e ".[dev,docs]"
 ```
@@ -129,10 +129,10 @@ pytest
 ```
 
 # Docs
-User documentation (MkDocs Material) lives under `docs/user/`. Build and serve locally:
+User documentation (Zensical / Material-compatible) lives under `docs/user/`. Build and serve locally:
 ```
 pip install -e ".[docs]"
-mkdocs serve
+zensical serve
 ```
 
 For both developer and docs extras: `pip install -e ".[dev,docs]"`.

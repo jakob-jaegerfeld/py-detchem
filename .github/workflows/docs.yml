@@ -27,11 +27,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install MkDocs Material
-        run: pip install mkdocs-material
+      - name: Install Zensical
+        run: pip install zensical
 
       - name: Build docs
-        run: mkdocs build --strict
+        run: zensical build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
