@@ -1,5 +1,6 @@
 site_name: py-detchem
 site_description: A Python suite for running and analysing DETCHEM simulations and mechanisms.
+site_url: https://jakob-jaegerfeld.github.io/py-detchem/
 repo_url: https://github.com/jakob-jaegerfeld/py-detchem
 repo_name: jakob-jaegerfeld/py-detchem
 
@@ -34,10 +35,8 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting started:
-      - "What is py-detchem?": getting_started/what_is_pydetchem.md
-      - Installation: getting_started/installation.md
-      - Quickstart: getting_started/quickstart.md
+  - Installation: installation.md
+  - Quickstart: quickstart.md
   - Basics:
       - SpeciesDatabase: basics/species_database.md
       - SurfaceMechanism: basics/surface_mechanism.md

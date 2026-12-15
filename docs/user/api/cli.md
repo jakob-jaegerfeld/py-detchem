@@ -61,4 +61,4 @@ main(["show-binaries"])
 ## Related
 
 - [CLI](../utils/cli.md) — usage guide
-- [Installation](../getting_started/installation.md) — install and first-time setup
+- [Installation](../installation.md) — install and first-time setup

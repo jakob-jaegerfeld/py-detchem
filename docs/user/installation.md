@@ -3,7 +3,7 @@
 ## Requirements
 
 - Python **3.12** or newer
-- Access to the repository (SSH) for installation from GitHub
+- Access to the public repository on GitHub for installation
 - DETCHEM binaries obtained separately (not shipped with this package)
 
 System packages used by optional features (for example Graphviz for reaction-path diagrams) may need to be installed separately on your OS.
@@ -11,7 +11,7 @@ System packages used by optional features (for example Graphviz for reaction-pat
 ## Installation
 
 ```shell
-pip install "git+ssh://git@github.com:jakob-jaegerfeld/py-detchem.git"
+pip install "git+https://github.com/jakob-jaegerfeld/py-detchem.git"
 ```
 
 For local development (includes pytest and jupyter):

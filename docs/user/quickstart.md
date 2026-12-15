@@ -90,7 +90,7 @@ df_x.plot(
 )
 ```
 
-![Gas mole fractions vs time](../assets/getting_started/quickstart/batch_mole_fraction.png){ width="60%" }
+![Gas mole fractions vs time](assets/getting_started/quickstart/batch_mole_fraction.png){ width="60%" }
 
 For full Batch outputs and API details see the [Batch guide](../guides/batch.md).
 
@@ -205,7 +205,7 @@ df_molefracs.plot(x="z", y="T_gas", ax=ax2, color="k", style="--", legend=True)
 ax2.set_ylabel("T / K")
 ```
 
-![PBR mole fractions vs z](../assets/getting_started/quickstart/pbr_molefracs.png){ width="60%" }
+![PBR mole fractions vs z](assets/getting_started/quickstart/pbr_molefracs.png){ width="60%" }
 
 Close to the inlet of the reactor, CO and H$_2$ are consumed while CH$_4$ forms. However, the conversion slows down drastically toward the middle of the reactor. Because the bed is adiabatic, the exothermic reaction raises `T_gas` along `z`.
 
@@ -221,7 +221,7 @@ df_coverages.plot(
 )
 ```
 
-![PBR coverages vs z](../assets/getting_started/quickstart/pbr_coverages.png){ width="60%" }
+![PBR coverages vs z](assets/getting_started/quickstart/pbr_coverages.png){ width="60%" }
 
 `CO-Ni` and `C-Ni` dominate the surface. Their coverages fall along `z`, mainly because the rising bed temperature reduces how strongly these species adsorb, not only because gas-phase CO is consumed.
 
@@ -245,7 +245,7 @@ df_pbr_equil.plot(
 )
 ```
 
-![Kinetic vs thermodynamic XCH4](../assets/getting_started/quickstart/pbr_equil_XCH4.png){ width="60%" }
+![Kinetic vs thermodynamic XCH4](assets/getting_started/quickstart/pbr_equil_XCH4.png){ width="60%" }
 
 The CH$_4$ concentration in the packed bed rises and moves closer to the local equilibrium along `z`, while the equilibrium CH$_4$ concentration itself falls as `T_gas` increases. Together, both the formation of methane and the change in thermodynamic equilibrium reduce the overall reaction rate.
 
@@ -262,7 +262,7 @@ df_tdrc.plot(
 )
 ```
 
-![Axial TDRC for CH4](../assets/getting_started/quickstart/pbr_tdrc_CH4.png){ width="60%" }
+![Axial TDRC for CH4](assets/getting_started/quickstart/pbr_tdrc_CH4.png){ width="60%" }
 
 `CO-Ni` has the largest |TDRC|. Kinetic DRC instead highlights CHₓ hydrogenation steps — see the [PBR guide](../guides/pbr.md) for that analysis.
 
@@ -326,7 +326,7 @@ ax.set_ylabel("mole fraction / —")
 ax.legend()
 ```
 
-![PBR original vs modified XCO and XCH4](../assets/getting_started/quickstart/pbr_compare_XCH4_XCO.png){ width="60%" }
+![PBR original vs modified XCO and XCH4](assets/getting_started/quickstart/pbr_compare_XCH4_XCO.png){ width="60%" }
 
 Activity changes as expected from the TDRC: less CH$_4$ forms and more CO remains.
 

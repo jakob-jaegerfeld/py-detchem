@@ -12,7 +12,7 @@ Use the Python API to configure reactor drivers, run DETCHEM binaries, and work 
 
 ## DETCHEM binaries
 
-DETCHEM binaries are **not** shipped with py-detchem. Obtain them separately by contacting ... and link them as described under [Installation](getting_started/installation.md).
+DETCHEM binaries are **not** shipped with py-detchem. Obtain them separately by contacting ... and link them as described under [Installation](installation.md).
 
 For a detailed description of the reactor models, refer to the DETCHEM manual.
 
@@ -34,7 +34,8 @@ if result.success:
 This documentation includes detailed examples of how to use `py-detchem`. All examples use the `CO_Methanation_over_Ni` microkinetic model, that is provided as part of the package (for details see [Packaged mechanisms](utils/packaged_mechanisms.md)).
 
 
-- **Getting started** — [What is py-detchem?](getting_started/what_is_pydetchem.md), [Installation](getting_started/installation.md), [Quickstart](getting_started/quickstart.md)
+- **[Installation](installation.md)** — install the package and link binaries
+- **[Quickstart](quickstart.md)** — run your first simulation
 - **Basics** — [SpeciesDatabase](basics/species_database.md), [SurfaceMechanism](basics/surface_mechanism.md), [Running Simulations](basics/running_simulations.md)
 - **Driver guides** — how-tos for [Batch](guides/batch.md), [Channel](guides/channel.md), [Equil](guides/equil.md), [PBR](guides/pbr.md), [Surfprobe](guides/surfprobe.md)
 - **Catalytic experiments** — [Light-off](guides/light_off.md)
@@ -43,6 +44,6 @@ This documentation includes detailed examples of how to use `py-detchem`. All ex
 
 ## Next steps
 
-- [Installation](getting_started/installation.md) — install the package and link binaries
-- [Quickstart](getting_started/quickstart.md) — run your first simulation
+- [Installation](installation.md) — install the package and link binaries
+- [Quickstart](quickstart.md) — run your first simulation
 - [Running Simulations](basics/running_simulations.md) — `.run()`, results, caching, and cleanup

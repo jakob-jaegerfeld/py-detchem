@@ -10,7 +10,7 @@ Settings are stored in a user config file (for example `~/.config/py-detchem/con
 
 ## First-time setup
 
-After installing the Python package and obtaining the DETCHEM binaries (see [Installation](../getting_started/installation.md)), run:
+After installing the Python package and obtaining the DETCHEM binaries (see [Installation](../installation.md)), run:
 
 ```shell
 py-detchem init

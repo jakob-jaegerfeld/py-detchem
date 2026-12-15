@@ -11,12 +11,21 @@ Most classes also have additional functionalities, such as degree-of-rate (DRC) 
 Because most DETCHEM simulations use reaction mechanism consisting of kinetic and thermodynamic parameters,
 the `SpeciesDatabase` and `SurfaceMechanism` instances allow for quick modification and analysis of mechanisms specifically.
 
+Full user documentation: https://jakob-jaegerfeld.github.io/py-detchem/
+
 [//]: # (Fortran -> Input and output files. Mention rendering of input files and  parsing of output files)
 
 # Installation
 ```shell
-pip install "git+ssh://git@github.com/jakob-jaegerfeld/py-detchem.git"
+pip install "git+https://github.com/jakob-jaegerfeld/py-detchem.git"
 ```
+
+DETCHEM binaries are **not** shipped with this package. Obtain them separately, then link them with the CLI (required before running simulations):
+
+```shell
+py-detchem init /path/to/detchem/binaries
+```
+
 
 # Usage
 ## Simple Example
