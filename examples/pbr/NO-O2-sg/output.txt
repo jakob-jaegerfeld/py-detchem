@@ -1,0 +1,101 @@
+
+************************************************************************
+****                            DETCHEM                             ****
+****   O. Deutschmann, S. Tischer, S. Kleditzsch, V. Janardhanan,   ****
+****        C. Correa, D. Chatterjee, N. Mladenov, H.D. Minh        ****
+****                H. Karadeniz, M. Hettel, V.Menon                ****
+************************************************************************
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+
+
+The software is distributed by the STZ 240 Reaktive Str�mungen,  
+Heidelberg, within the Steinbeis-Stiftung. For further information read  
+the manual, which can be downloaded from www.detchem.com, or contact  
+the authors at mail@detchem.com. 
+
+No guarantee of faultless performance of the software is given. 
+
+Neither the DAE solvers, mathematical libraries nor the necessary  
+compilers are part of DETCHEM. 
+
+Reaction mechanisms are not part of the software. Published reaction  
+mechanisms can be downloaded from www.detchem.com/mechanisms for free. 
+
+
+************************************************************************
+****                          DETCHEM PBR                           ****
+****            A. Shirsath, S. Tischer, O. Deutschmann             ****
+************************************************************************
+
+************************************************************************
+****                             LIMEX                              ****
+**** (C) Konrad-Zuse-Zentrum fuer Informationstechnik Berlin (ZIB)  ****
+****                  version 4.2A1 of 2000/03/17                   ****
+************************************************************************
+
+    0.00E+00    1200.0
+    1.00E-20    1200.0
+    1.01E-18    1200.0
+    1.01E-16    1200.0
+    1.01E-14    1200.0
+    1.01E-12    1200.0
+    1.01E-10    1200.0
+    1.01E-08    1200.0
+    1.01E-06    1200.0
+    8.89E-06    1200.0
+    1.85E-05    1200.0
+    3.37E-05    1200.0
+    4.88E-05    1200.0
+    6.43E-05    1200.0
+    7.99E-05    1200.0
+    9.60E-05    1200.0
+    1.13E-04    1200.0
+    1.30E-04    1200.0
+    1.47E-04    1200.0
+    1.64E-04    1200.0
+    1.84E-04    1200.0
+    2.03E-04    1200.0
+    2.23E-04    1200.0
+    2.45E-04    1200.0
+    2.66E-04    1200.0
+    2.89E-04    1200.0
+    3.13E-04    1200.0
+    3.38E-04    1200.0
+    3.65E-04    1200.0
+    3.92E-04    1200.0
+    4.22E-04    1200.0
+    4.53E-04    1200.0
+    4.86E-04    1200.0
+    5.22E-04    1200.0
+    5.60E-04    1200.0
+    6.01E-04    1200.0
+    6.46E-04    1200.0
+    6.96E-04    1200.0
+    7.51E-04    1200.0
+    8.13E-04    1200.0
+    8.85E-04    1200.0
+    9.69E-04    1200.0
+    1.07E-03    1200.0
+    1.63E-03    1200.0
+    4.48E-03    1200.0
+    4.96E-03    1200.0
+    7.39E-03    1200.0
+    7.80E-03    1200.0
+    8.30E-03    1200.0
+    8.79E-03    1200.0
+    9.21E-03    1200.0
+    9.70E-03    1200.0
+    1.02E-02    1202.0
+    1.06E-02    1206.2
+    1.62E-02    1262.4
+    2.46E-02    1346.4
+    3.42E-02    1442.2
+    4.44E-02    1543.6
+ PBR finish successfully
+    5.00E-02    1600.0
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+

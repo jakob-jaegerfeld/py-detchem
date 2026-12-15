@@ -1,0 +1,238 @@
+15.2 User Input
+Before running DETCHEMCHANNEL the user must prepare an input file channel.inp. An example is shown
+below.
+{include species.inp}
+{include mech.inp}
+<SURFACE-MODEL>
+<CHEMSURF>
+hini=1.d-10
+time=1.d0
+</CHEMSURF>
+<Fcatgeo>
+Pt 1
+</Fcatgeo>
+{include washcoat.inp}
+</SURFACE-MODEL>
+<CHANNEL Version=2.0>
+<BASICS>
+title="EXAMPLE DETCHEM V2.0" # title used in the output file
+ngrid=15 # number of grids in the radial direction
+zmax=0.1 # length of the channel [m]
+rmax=0.001 # radius of the channel [m]
+</BASICS>
+<SECTION>
+gaschem=y # gas-phase chemistry (yes/no)
+<WALL>
+surfchem=y # surface chemistry (yes/no)
+mechanism="Pt" # name of the surface mechanism
+</WALL>
+</SECTION>
+<SOLVER>
+hini=1.d-10 # initial step size [m]
+hmax=0.01 # maximum step size [m]
+</SOLVER>
+<OUTPUT>
+outg=y # gas-phase output file (y/n)
+outs=y # surface output file (y/n)
+summary=y # add a line to summary_out.dat (y/n)
+file=1 # file no. appended to output file names
+copy=y # save a copy of this input file (y/n)
+monitor=1 # screen output (0=none, 1=normal, 2=extended)
+</OUTPUT>
+<INLET>
+T0=300 # inlet temperature [K]
+u0=0.1 # inlet velocity [m/s]
+p=1.00e5 # static pressure [Pa]
+<MOLEFRAC>
+NO2 0.1 # inlet mole fraction
+N2 * # balance mole fraction
+</MOLEFRAC>
+</INLET>
+<TPROFILE>
+<DISCRETE>
+0.000 1123 # z-position[m], temperature [K]
+</DISCRETE>
+</TPROFILE>
+</CHANNEL>
+The file channel.inp starts with the species and mechanism definition section, that can appear directly in
+the input file or can be included from external input files. In addition the files thermdata and moldata must be
+located in the executing directory. Alternatively, the pre-processed input file detchem.inp can be included.
+Next, an optional washcoat definition may appear in the input file. If washcoat models shall be applied, the
+user must supply this information. However, by including the washcoat definition the model is not activated
+automatically. Use the washcoat member in the <SECTION> tag to activate the model.
+The options within the <CHANNEL> tag are as follows.
+176 CHAPTER 15. DETCHEMCHANNEL
+Version=s input file version (not evaluated)
+name=s channel name (used in multi-channel simulations) (default: none)
+<BASICS> basic options (must appear as first tag)
+<SECTION> channel properties (channel may be devided into sections)
+<SOLVER> DAE solver parameters
+<TOLERANCE> tolerance parameters
+<OUTPUT> output options
+<INLET> inlet specifications
+<TPROFILE> wall temperature profile
+The optional member name is only required for setting up multi-channel simulation with the tool DETCHEMMONOLITH.
+15.2.1 The <BASICS> tag
+The options within the <BASICS> tag are:
+title=s title (used in TECPLOT output) (default: ’DETCHEM-CHANNEL’)
+planar=b use planar geometry model (default: no)
+ngrid=i number of radial grid points
+zmin=d starting position of the channel [m] (default: 0)
+zmax=d or
+length=d end point of the channel [m]
+rmin=d or
+inner radius=d inner radius of an annular channel [m] (default: 0)
+rmax=d or
+radius=d radius of the channel
+alternatively:
+diameter=d diameter of the channel
+DETCHEMCHANNEL was desinged to simulate cylindrical channels. Nevertheless, the same approach is also
+valid for annular reactors, i. e. cylinder geometries with an inner and an outer wall. Use the rmin member to
+specify the radius of an inner wall.
+15.2.2 The <SECTION> tag
+The user can divide the channel in to several (default: up to 5) sections. This is desired when you have different
+catalyst properties along the length of the channel, or when the wall surface reactions are happening only at
+certain specific part of the reactor.
+In each of the sections, you can specify the following options:
+to=d end point of section (default: zmax)
+gaschem=b enable gas-phase chemistry (default: no)
+<INWALL> inner wall boundary conditions for an annular channel (default: none)
+<WALL> wall boundary conditions
+whereas the <WALL> and <INWALL> subsections contain
+boundary=b enable flow boundary condition (default: yes)
+surfchem=b enable catalytic surface reactions (default: no)
+adiabatic=b adiabatic wall conditions (default: no)
+Fcatgeo=d ratio catalytic / geometric surface area (default: 1)
+mechanism=s surface mechanism name (default: first surface mechanism defined in
+<MECHANISM>)
+The member Fcatgeo defines an additional surface factor for this section. However, this factor cannot
+distinguish between different surface types. So it applies to all surface reactions in the same way. If the user
+wants individual catalytic surface areas, declare them in the <SURFACE-MODEL> section. If Fcat/geo is defined in
+both <SECTION> and <SURFACE-MODEL>, then both apply to the calculation of the reaction rates, i. e. the rates
+are multiplied by the product of the two values.
+WARNING !!!: Declaration of Fcatgeo in this section may give wrong results when CHANNEL is used
+as part of other applications involving the calculation of transient coverages. This value is not passed to higher-
+order applications!
+15.2. USER INPUT 177
+15.2.3 The <SOLVER> tag
+In this section the user can define solver specific options:
+hini=d initial integration step size [m] (default: 1e-10)
+hmin=d minimum step size [m] (default: 1e-20)
+hmax=d maximum step size [m] (default: zmax)
+chemmax=i maximum number of iterations with chemical source terms (default:
+unlimited)
+p relax=d pressure equation relaxation length [m] (default: 1e-10)
+bulk=s bulk species, i.e. species for that no conservation equation is solved
+(default: none)
+The members hini, hmin, and hmax define the step size of the integration process. If the integration
+process fails, lowering these values may help. p relax defines the relaxation length in the pressure correction
+equation. It should be as small as possible. However by decreasing this parameter, the differential equation
+system becomes more stiff.
+The parameter chemmax defines a maximum number of integration steps, for that the chemical source terms
+are considered. This parameter is only useful in applications where DETCHEMCHANNEL is called automatically
+multiple times, e. g. in DETCHEMMONOLITH. By limiting the number of iterations, the user can avoid channel
+simulations that need too much time to be solved. Although the result is incorrect and an error flag is passed,
+the simulation may continue.
+With the bulk member, the user can specify a diluting species for that no transport equation will be solved.
+The mass fraction of this species always balances to unity. It is recommended that this species is always present
+(e.˙g. nitrogen or argon) and that this species is the last species in the gas-phase list.
+15.2.4 The <TOLERANCE> tag
+In this optional section the user may define tolerances for the system variables:
+<MDOT> mass flux [kg/s]
+<PDOT> momentum flux [kg m/sˆ2]
+<HDOT> enthalpy flux [J/s]
+<RADIUS> radial grid [m]
+<TEMPERATURE> temperature [K]
+Each of the subtags may contain the following to parameters:
+atol=d absoulte tolerance
+rtol=d relative tolerance
+In most cases, the default values work fine. If the simulation is not successful, changing these parameters
+may help.
+15.2.5 The <OUTPUT> tag
+The options in this section define the screen and file output of DETCHEMCHANNEL
+outg=b enable gas-phase output file, e.g. outg001.plt (default: no)
+outs=b enable surface output file, e.g. outs001.plt (default: no)
+outflux=b enable output file for axial species fluxes (default: no)
+Sherwood=b enable additional columns in outflux-file for mass-transfer coefficient
+and Sherwood number (default: no)
+summary=b enable output in file summary out.dat (default: no)
+file=i file number used as file name extension (default: 1)
+copy=b save copy of input file, e.g. channel001.inp (default: no)
+minstep=d minimum step size for writing output [m] (default: none)
+monitor=i monitoring options : 0= no monotoring, 1= monitor integration
+progress, 2= additional screen output (default: 0)
+molefrac=b write mole fractions instead of mass fractions (default: no)
+paraviewOut=b rename variables z and r to x and y in outg-files for compatiblity with
+Paraview (default: no)
+The output files will be described later in this chapter. Each of the output file filenames (except sum-
+mary out.dat) contains a three-digit extention with the filenumber specified by the file member. For parame-
+ter studies it may be useful to log the input for a specific cas. If the copy option is activated, a copy of the input
+file channel.inp will be saved with the same file extention as the other output files.
+178 CHAPTER 15. DETCHEMCHANNEL
+The monitor option determines the screen output during the integration process. There are three levels of
+output: none (0), normal (1), extended (2). In a single run of DETCHEMCHANNEL it is useful to monitor the
+integration process. By doing this, the user may get useful information about the speed of calculation and its
+convergence. In case of unsuccessful simulations, the extended output can write additional information. For
+multiple channel calculations, e. g. using DETCHEMMONOLITH, we recommend to switch off monitoring of the
+channel calculations.
+15.2.6 The <INLET> tag
+In this section the user specifies the gas-phase properties at the inlet. Following options can be specified:
+T0=d or
+temperature=d inlet temperature [K]
+u0=d or
+velocity=d inlet velocity [m/s]
+p=d or
+pressure=d pressure [Pa] (default: 101325 Pa)
+<MOLEFRAC> inlet mole fractions
+<MASSFRAC> inlet mass fractions
+Note that the velocity u0 is the actual inlet velocity at the given temperature T0 and pressure p. It is up to
+the user to convert volume fluxes (e. g. in slpm) in to velocities (in m/s)
+15.2.7 The <TPROFILE> tag
+Specify the wall temperature in this section. The following options apply:
+ignite at=d ignition temperature [K] – acts as a minimum temperature in adiabatic
+simulation (default: 0)
+ignore below=d minimum temperature [K] for considering chemical reactions (default:
+0)
+adiabatic=b use adiabatic wall (yes) or temperature profile (no) (default: no)
+<DISCRETE> piecewise constant temperature profile
+<LINEAR> piecewise linear temperature profile
+<ISOTHERM> multiple simulation runs with isothermal conditions
+In order to define a temperature profile along the channel wall for a single run, use the tags <DISCRETE> or
+<LINEAR>. Both tags require an arbitrary number of pairs of values in the form (position, temperature), e. g.
+<TPROFILE>
+<DISCRETE>
+0.000 300 # z-position [m], temperature [K]
+0.001 400
+0.002 450
+0.003 500
+</DISCRETE>
+</TPROFILE>
+Using <DISCRETE> a piecewise constant temperature profile is defined. The position indicates the begin of
+the interval with the specified temperature. Define only one pair of values for a constant wall temperature.
+<LINEAR> is used to define a piecewise linear temperature profile. Specify at least two pairs of values in
+that case.
+The tag <ISOTHERM> is used for multiple runs of DETCHEMCHANNEL under isothermal conditions. In that
+case the wall temperature and the inlet temperature are set to a constant value. Also the inlet velocity is being
+adjusted to the new inlet temperature automatically. Specify a temperature for each run, e. g.
+<TPROFILE>
+<ISOTHERM>
+300 # temperature [K]
+400
+500
+600
+</ISOTHERM>
+</TPROFILE>
+In this example DETCHEMCHANNEL will perform four simulations at temperatures 300, 400, 500, and
+600 K, respectively. The number of the output file is incremented automatically.
+No temperature profile needs to be defined in case of adiabatic conditions. Activate the adiabatic member
+instead. Note: adiabatic suppresses heat exchange through the channel wall and therefore should not be used
+in conjunction with a superordinate simulation like DETCHEMMONOLITH.
+15.3. OUTPUT 179
+Especially in the case of adiabatic calculations, the reaction may not ignite under the given conditions. The
+option ignite at can be used to simulate a spark to initiate the chemical reaction. The temperature specified
+in this option is used as a minimum temperature for the calculation of the chemical source terms. All properties
+of the fluid are calculated at the actual temperature. The ignite at temperature shall be chosen high enough
+to initiate the chemical reaction, but it should be lower than the expected reaction temperature.
+In case a reaction mechanism is negligible for low temperatures, the option ignore below can be used to
+speed up calculations. For temperatures lower than the specified value, the chemical source terms will not be
+calculated and are set zero.

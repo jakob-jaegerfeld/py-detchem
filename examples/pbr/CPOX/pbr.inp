@@ -1,0 +1,69 @@
+{include species.inp}
+{include mech.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    hini=1.d-10
+#    rTol=1.d-7
+#    aTol=1.d-8
+    time=1.
+  </CHEMSURF>
+  Fcatgeo = 5.64
+</SURFACE-MODEL>
+
+<PBR>
+  <GEOMETRY>
+	reactor = cylindrical
+	radius = 0.01265                          # D/dp = 1.99; d_particle = 12.71 mm
+	<SECTION>
+	    length = 0.5
+	    wall_temp = 975                    
+	    particle_geometry = spherical
+        particle_diameter = 0.01271
+        particle_length = 0.01271            # not used, sphere
+        porosity = 0.632                     # ** see spreadsheet **
+        particle_therm_conductivity = 1
+        gas_chem = n
+        surf_chem = y
+	</SECTION>
+	<WALL>
+	    wall_thickness = 0.02                # not used
+	    thermal_conductivity_wall = 45            # not used
+	    heat_trans_coeff_outside = 0
+	</WALL>
+  </GEOMETRY>
+  <INITIAL>
+    T=850                                 # temperature deg K
+    P = 101325                               # pressure Pa
+    velocity = 3.46                           # Velocity (actual) m/s
+                                             # Uinlet @ 463K = 2 m/s
+                                             # Uinlet bed = 800K/463K * 2 = 3.46 m/s
+    <MOLEFRAC>
+      CH4   = 0.0799
+      O2    = 0.0799
+      N2	= *
+    </MOLEFRAC>
+  </INITIAL>
+  <PROCESS>
+    isothermal = y
+    adiabatic = n
+    mass_transfer = n
+    pseudo_homogeneous = n
+    T_solid_balance = n
+    shell_side_energy_equation = n
+  </PROCESS>
+  <SOLVER>
+    h = 1e-10
+    atol = 1e-07
+    rtol = 1e-06
+    IPos = 1
+  </SOLVER>
+  <OUTPUT>
+    fileNr=1
+    write_molefractions = y
+    write_massfractions = y
+    write_coverages = y
+  </OUTPUT>
+</PBR>
+
+

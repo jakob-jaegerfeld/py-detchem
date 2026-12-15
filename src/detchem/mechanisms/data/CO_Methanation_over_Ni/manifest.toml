@@ -1,0 +1,5 @@
+surface_name = "Ni"
+surface_site = "Ni"
+surface_site_density = 2.6e-9 # mol/cm^2
+author = "D.Schmider, L. Maier, O. Deutschmann (2021)"
+doi = "10.1021/acs.iecr.1c00389"

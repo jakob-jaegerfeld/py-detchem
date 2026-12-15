@@ -1,0 +1,46 @@
+---
+description: Pipeline structure and exhaustive Parameters tables for API Reference pages
+globs: docs/user/api/**/*,docs/user/driver/**/*
+alwaysApply: false
+---
+
+# API Reference structure (pipeline)
+
+Pages under `docs/user/driver/` and `docs/user/api/` follow this order. Organize by use: introduce → symbols → configure → invoke → results.
+
+## Required
+
+1. Title + one-line role
+2. Overview
+3. Public API — symbol table + canonical import (commands table for CLI)
+4. Related — guide, examples, sibling APIs
+
+## Optional (omit when empty)
+
+5. Construction / dependencies
+6. Parameters
+7. Running / call pattern
+8. Results and outputs
+9. Side effects / files / caching
+10. Errors and failure modes
+11. Limits and notes
+
+**Omit rule:** Never leave empty optional headings.
+
+## Parameters tables (drivers)
+
+Document **every leaf parameter** the user can set (velocity, wall temperature, `rtol`, `p/Pa`, …), not only top-level blocks. Nested values use **dotted paths** in one flat table.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `inlet.u0` | `float \| str` | *(required)* | Inlet velocity. |
+
+Rules:
+
+- **Parameter:** monospace dotted path; `name[]` for list elements (`sections[].wall.surfchem`); keep SCHEMA key spelling (`p/Pa`, `T/K`).
+- **Type:** concrete value type (`float`, `bool`, `str`, `UnityFraction`, …). Do not center the docs on TypedDict class names; parent rows are optional structural markers only.
+- **Default:** `*(required)*`, `omit → DETCHEM`, or the value from `ensure_default_*` when the wrapper injects one.
+- **Description:** one short sentence. Mutual exclusions go in a short note above the table.
+- **Sources:** driver TypedDict / SCHEMA keys + `ensure_default_*`. Do not invent keys. Shared `surface_model.*` from `drivers/shared/surface_model.py`.
+
+Maintainer skeleton: `docs/user/api/_template.md`. Guides stay under Driver Guides / Utils / Basics.

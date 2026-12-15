@@ -1,0 +1,111 @@
+{include chem_Pd.inp}
+<SURFACE-MODEL>
+    <CHEMSURF>
+        hini=1.e-08
+        time=1.e-01
+        aTol=1.e-20
+        rTol=1.e-04
+    </CHEMSURF>
+    Fcatgeo=6.218191e+01
+    <RANDOM_PORE>
+        tau=3
+        <ZONE>
+            thickness=32.d-06
+            ngrid=15
+        </ZONE>
+        <MACRO>
+            porosity=0.30
+            diameter=2.9d-6
+        </MACRO>
+        <MICRO>
+            porosity=0.250
+            diameter=1.1d-8
+        </MICRO>
+        <SOLVER>
+            time=1
+        </SOLVER>
+    </RANDOM_PORE>
+    <EFF_MODEL>
+        O2
+        CO
+       CO2
+        H2
+       H2O
+        NO
+       CH4
+       NO2
+       N2O
+       NH3
+        N2
+     threshold = 1e-5
+    </EFF_MODEL>
+</SURFACE-MODEL>
+<CHANNEL>
+    <BASICS>
+        ngrid =  30
+        zmax =  3.200000e-02
+        rmax =  6.219626e-04
+    </BASICS>
+    <SECTION>
+        <WALL>
+            surfchem = y
+            adiabatic=y
+        </WALL>
+    </SECTION>
+    <SOLVER>
+        hini = 1e-10
+        hmin = 1e-20
+        hmax = 1e-04
+    </SOLVER>
+    <OUTPUT>
+        outg=y
+        outs=y
+        outflux=y
+        summary=y
+        file=1
+        copy=n
+        monitor = 0
+        molefrac=y
+        minstep=5e-6
+    </OUTPUT>
+    <INLET>
+        T0 = {!T0}
+        P =  1.000000e+05
+        u0 = {!u0} # 2.266659e+00
+        <MOLEFRAC>
+             O2   {!O2} # 0.000000e+00
+             CO   {!CO} # 2.496314e-03
+             CO2  {!CO2} # 0.000000e+00
+             H2   {!H2} # 0.000000e+00
+             H2O  {!H2O} # 0.000000e+00
+             NO   {!NO} # 2.431256e-03
+             CH4  {!CH4} # 0.000000e+00
+             NO2  {!NO2} # 3.196802e-06
+             N2O  {!N2O} # 0.000000e+00
+             NH3  {!NH3} # 0.000000e+00
+             N2   *
+        </MOLEFRAC>
+    </INLET>
+    <TPROFILE>
+        <LINEAR>
+            0.0000   {!p01}
+            0.0005   {!p02}
+            0.0025   {!p03}
+            0.0045   {!p04}
+            0.0065   {!p05}
+            0.0085   {!p06}
+            0.0105   {!p07}
+            0.0125   {!p08}
+            0.0145   {!p09}
+            0.0165   {!p10}
+            0.0185   {!p11}
+            0.0205   {!p12}
+            0.0225   {!p13}
+            0.0245   {!p14}
+            0.0265   {!p15}
+            0.0285   {!p16}
+            0.0305   {!p17}
+            0.0320   {!p18}
+        </LINEAR>
+    </TPROFILE>
+</CHANNEL>

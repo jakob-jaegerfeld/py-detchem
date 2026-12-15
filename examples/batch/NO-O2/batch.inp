@@ -1,0 +1,47 @@
+{include species.inp}
+{include mech.inp}
+
+<BATCH>
+  solver_id = 0 
+  p/Pa= 100000
+
+  <MOLEFRAC>
+     NO2    0.1
+     N2     *
+  </MOLEFRAC>
+
+  time=5
+  A/m2=1
+
+  h=1.e-10
+  atol=1.e-20
+  rtol=1.e-9
+
+  <T_PROFILE>
+   0.0  1200
+  </T_PROFILE>
+
+  <OUTPUT>
+    mole = y
+    concentration = y
+    mole_fraction = y
+    mass_fraction = n
+    fileNr=1
+    dt_out=0.05
+    monitor = 1
+  </OUTPUT>
+
+  <V_PROFILE>
+    0.0  0.001
+  </V_PROFILE>
+
+#  <SENSITIVITY>
+#    absolute_sensitivity = n
+#    relative_sensitivity = y
+#    complete             = y
+#    d(n_i)/d(lnp_j)      = y  
+#    threshold_lnp        = 1000.0 
+#  </SENSITIVITY>
+
+</BATCH>
+

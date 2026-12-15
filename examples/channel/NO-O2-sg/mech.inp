@@ -1,0 +1,9 @@
+<MECHANISM>
+  <GASPHASE>
+    file="noo2m"
+  </GASPHASE>
+
+  <SURFACE name="Pt">
+    file="noo2sm"
+  </SURFACE>
+</MECHANISM>

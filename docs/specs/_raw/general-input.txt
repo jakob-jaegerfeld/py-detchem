@@ -1,0 +1,90 @@
+# Extract: DETCHEM manual Ch. 3 (general input) + selected Ch. 2 references
+# Distilled for py-detchem docs; see docs/specs/_shared/
+
+## 3.1 PREPROCESSOR (partial)
+
+Comments: # or ! (prefer #)
+
+{include path}
+{thermdata local_filename}  # before <SPECIES>
+{moldata local_filename}    # before <SPECIES>
+{define name value}
+{get v1 op v2}   # op: + - * /
+{do value from value to [step]}
+{goto label name} / {label label name}   # forward only
+{ifdef variable name label name}
+
+Bracket units: value[unit] same line, case-sensitive symbols, [cm3], [N m], [J/kg/K]
+{use_imperial_units} {use_US_units}
+{unit sym = value [SI unit]}
+
+## 3.2 thermdata
+
+Default: thermdata or thermdata.txt
+Line1: name A8, comment A16, 4x atom A5, phase 3 cols, Tlow Thigh Tjump
+Lines2-4: a1-a7 upper interval, a1-a7 lower, 5(E15.8) per line
+Example:
+H2 J 3/77 H 2 0 0 0G 300.000 5000.000
+0.30667095E+01 ...
+
+## 3.3 moldata
+
+Default: moldata or moldata.txt
+Fields: species, geom(0/1/2), eps/kB K, sigma A, dipole D, alpha A^3, Zrot, comment
+Legacy 6th numeric column (molar mass) ignored
+
+## 3.4 Gas mechanism file (classic)
+
+One line per reaction; = reversible > irreversible
+Max 3+3 species, 5 total, names <=8 chars
+A beta Ea columns; rates use mol/cm3
+M(n) third bodies; COLLISION EFFICIENCIES section; END
+TROE example:
+H +CH2O +M(2) =CH2OH +M(2) ...
+LOW ...
+TROE .7187 103.0 1291.0 4160.0
+
+## 3.5 Surface mechanism file (classic)
+
+First line SURF...
+STICK before adsorption line
+$species mu epsilon lines
+Surface rates mol/cm2; gas mol/cm3
+
+## 3.6 SPECIES
+
+<GASPHASE> list
+<SURFACE name= mol/cm2=|mol/m2=> species; <INITIAL>; * balancing; * n site occupancy
+<PHASE name> species density_kg/m3
+<THIRD-BODY> M = eff species ...
+<INTRINSIC SURFACE> SOC
+
+## 3.7 MECHANISM
+
+<GASPHASE> file= | inline <REACTION>|<LINDEMANN>|<TROE>|<SRI>|<PLOG-Reaction>|<UDF>...
+<SURFACE name=> file= | <STICK>|<REACTION>|<COV>| allow spillover=y
+<HOMOGENEOUS>/<LIQUID> condensed
+<INTERPHASE> boundary
+Reaction strings: natural spacing, + > =
+<REACTION> A/cm_units beta Ea[unit]
+<COV> species epsilon= mu=
+<UDF> T p R c_X X_X Y_X theta_X deltaPhi
+Obsolete: <GLOBAL> <INHIBITION-FACTOR> userID Fortran
+
+## 3.8 SURFACE-MODEL
+
+After <MECHANISM>, before app block
+<CHEMSURF> time analytical write file ...
+Fcatgeo | <Fcatgeo> | <active_moles> Ageo
+<MIXED_DIFF>|<MOLECULAR_DIFF>|... washcoat
+<ZONE> thickness ngrid aspect
+zone2: second layer relative_load
+<SOLVER> particle_shape pelletRadius surf units mol m3 sec gamma const
+EFF_MODEL / <EFF_MODEL> effectiveness factor
+
+## Ch.2 pointers
+
+Third body c_M = sum alpha_M,i c_i
+Falloff k = k_inf * (pr/(1+pr)) * F; Troe SRI eq 2.64-2.70
+Surface rate kk * fk(theta); stick S_eff
+Washcoat gamma FCatGeo/tw slab; effectiveness eta tanh(phi)/phi

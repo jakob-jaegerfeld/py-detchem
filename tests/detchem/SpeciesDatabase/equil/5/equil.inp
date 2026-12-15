@@ -1,0 +1,19 @@
+<EQUIL>
+<SPECIES>
+CO O2 CO2 NO2 N2O NO N2 CH4 H2O
+</SPECIES>
+
+T=579.02
+p=100000.0
+const p T
+
+<MOLEFRAC>
+O2           2.341096e-03
+CO           4.614979e-03
+CO2          0.000000e+00
+NO           9.911785e-04
+NO2          1.257064e-05
+N2O          0.000000e+00
+N2 *
+</MOLEFRAC>
+</EQUIL>

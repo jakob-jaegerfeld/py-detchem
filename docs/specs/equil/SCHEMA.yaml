@@ -1,0 +1,213 @@
+# Machine-readable contract for DETCHEMEQUIL.
+# Derived from INPUT.md / OUTPUT.md / EXAMPLE.md + examples/equil/** (+ INDEX.md).
+# Truth order on conflict: examples > manual (see notes).
+#
+# Conventions (aligned with channel/SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer example spellings; manual aliases listed under aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: equil
+application_file: equil.inp
+root_tag: EQUIL
+
+notes:
+  - "Temperature: set either scalar `T=` / `temperature=` or a `<T>` / `<TEMPRATURES>` range/list, not both."
+  - "`const` holds exactly two of `p`, `V`, `T`, `S`, `H`. Do not combine `T` and `H`. Examples exercise `const p T` and `const V T`; other pairs (e.g. `const H p`) are documented in INPUT.md only."
+  - "Composition: use `<MOLEFRAC>` or `<MASSFRAC>`, not both. Corpus uses only `<MOLEFRAC>` (with `*` balance)."
+  - "Examples attach optional unit brackets to `p`, `V`, CONDENSED density, and `<T>` bounds (e.g. `[hPa]`, `[bar]`, `[L]`, `[g/cm3]`, `[degC]`, `[K]`); INPUT.md tables list bare SI defaults."
+  - "All corpus cases set `atol=1.d-20` while INPUT.md default is `1e-30`; default below stays the manual value (omitted-key behavior)."
+  - "INDEX / example folders also show `equil2.plt`, `equil_plt.csv`, and `output.txt`; OUTPUT.md only documents `equil.plt` — only that file is listed under output.files."
+  - "Manual alias spelling `<TEMPRATURES>` (typo) is preserved as an alias of `<T>`."
+  - "Bool defaults from the manual (yes/no) are recorded as true/false."
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+
+input:
+  EQUIL:
+    required: true
+    coverage: both
+    keys:
+      T:
+        type: float
+        required: conditional
+        default: 298
+        aliases: [temperature]
+        unit: K
+        coverage: both
+        notes: "Scalar temperature. Mutually exclusive with child block `<T>`. Examples always set one form."
+
+      p:
+        type: float
+        required: false
+        default: 101325
+        aliases: [pressure]
+        unit: Pa
+        coverage: both
+        notes: "Examples may write unit-bearing values (e.g. `1013.25[hPa]`, `0.1 [bar]`)."
+
+      V:
+        type: float
+        required: false
+        default: 1.0e-3
+        aliases: [volume]
+        unit: m3
+        coverage: both
+        seen_in: [examples/equil/water]
+        notes: "Exercised in `examples/equil/water/` (`V=1 [L]`)."
+
+      atol:
+        type: float
+        required: false
+        default: 1.0e-30
+        aliases: []
+        unit: mol/m3
+        coverage: both
+        notes: "Examples consistently use `1.d-20`."
+
+      rtol:
+        type: float
+        required: false
+        default: 1.0e-6
+        aliases: []
+        unit: null
+        coverage: both
+
+      Ttol:
+        type: float
+        required: false
+        default: 0.1
+        aliases: []
+        unit: K
+        coverage: both
+
+      const:
+        type: two_tokens
+        required: true
+        default: null
+        aliases: []
+        unit: null
+        coverage: both
+        notes: "Exactly two held properties from {p, V, T, S, H}. Example values: `p T`, `V T`."
+
+    children:
+      SPECIES:
+        required: true
+        form: bare_list
+        coverage: both
+        notes: "One line of space-separated gas-phase species names."
+        keys: {}
+
+      CONDENSED:
+        required: false
+        form: species_value_lines
+        coverage: both
+        notes: "One condensed species per line: name, then density. Manual example `C 2260` (kg/m³); corpus also uses unit brackets."
+        keys:
+          species:
+            type: string
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: both
+          density:
+            type: float
+            required: true
+            default: null
+            aliases: []
+            unit: kg/m3
+            coverage: both
+
+      MOLEFRAC:
+        required: conditional
+        form: species_value_lines
+        allows_balance: "*"
+        coverage: both
+        notes: "Initial composition as mole fractions. Mutually exclusive with MASSFRAC."
+        keys:
+          species:
+            type: string
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: both
+          fraction:
+            type: "float or *"
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: both
+
+      MASSFRAC:
+        required: conditional
+        form: species_value_lines
+        allows_balance: "*"
+        coverage: manual_only
+        notes: "Initial composition as mass fractions. Documented in INPUT.md; no example in corpus (INDEX coverage gap)."
+        keys:
+          species:
+            type: string
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: manual_only
+          fraction:
+            type: "float or *"
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: manual_only
+
+      T:
+        required: conditional
+        form: range_or_list
+        aliases: [TEMPRATURES]
+        unit: K
+        coverage: both
+        notes: "Temperature sweep/list block, e.g. `<T> from 500 to 1200 step 50 </T>`. Mutually exclusive with scalar `T=`. Examples may attach units to from/to/step."
+        keys: {}
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+output:
+  files:
+    - name: equil.plt
+      pattern: equil.plt
+      enabled_by: always
+      example: equil.plt
+      coverage: both
+      notes: "TECPLOT; recreated each successful run (not appended). Useful for multi-temperature sweeps."
+
+  plt_layout:
+    format: TECPLOT
+    variables:
+      - initial_temperature
+      - equilibrium_pressure
+      - equilibrium_volume
+      - equilibrium_temperature
+      - equilibrium_entropy
+      - equilibrium_enthalpy
+      - equilibrium_free_enthalpy_G
+      - amount_of_each_species
+      - species_mole_fractions_gas
+      - species_mole_fractions_condensed
+    notes: "Column order / TECPLOT zone names not in extracted manual text. Loads as a line graph by default."
+
+  screen:
+    after_success:
+      - "Banner — program name, author, version, date."
+      - "Species list — each species with parsed atomic composition."
+      - "Initial conditions — p, V, Vg, Vc, T, S, H, G; gas moles/mole frac; condensed amounts; hypothetical reactions."
+      - "Thermodynamic equilibrium — same thermo variables; gas moles/mole fractions; condensed phase."
+    notes: "Condensed-phase mole fraction may show NaN when amount is zero."

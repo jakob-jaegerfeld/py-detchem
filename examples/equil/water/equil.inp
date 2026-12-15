@@ -1,0 +1,23 @@
+<EQUIL>
+  <SPECIES>
+    H2O  N2
+  </SPECIES>
+  <CONDENSED>
+    H2O(L)  1000 [kg/m3]
+  </CONDENSED>
+
+  p=0.1 [bar]
+  V=1 [L]
+  <T> from 10[degC] to 200[degC] step 10[K] </T>
+  const V T
+
+  <MOLEFRAC>
+    H2O(L) 0.999
+    N2  *
+  </MOLEFRAC>
+
+  atol=1.d-20
+  rtol=1.d-6
+  Ttol=0.1
+</EQUIL>
+

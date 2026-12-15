@@ -1,0 +1,87 @@
+{include species.inp}
+{include mech.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    hini=1.d-40
+    rTol=1.d-7
+    aTol=1.d-22
+    time=1.
+  </CHEMSURF>
+</SURFACE-MODEL>
+
+<PBR>
+  <GEOMETRY>
+	reactor = cylindrical
+	radius = 0.01265
+	<SECTION>
+	    length = 0.25
+	    wall_temp = 973                    
+	    particle_geometry = spherical
+        particle_diameter = 0.01271
+        particle_length = 0.01271
+        porosity = 0.632
+        particle_therm_conductivity = 1 
+        area_to_volume_ratio = 173.7
+        gas_chem = n
+        surf_chem = y
+        Fcat/geo = 5.64
+        mechID = 1
+	</SECTION>
+	<SECTION>
+	    length = 0.25
+	    wall_temp = 973
+	    particle_geometry = spherical
+        particle_diameter = 0.01271
+        particle_length = 0.01271
+        porosity = 0.632
+        particle_therm_conductivity = 1
+        area_to_volume_ratio = 173.7
+        gas_chem = n
+        surf_chem = y
+        Fcat/geo = 5.64
+        mechID = 2
+	</SECTION>
+	<WALL>
+	    wall_thickness = 0
+	    thermal_conductivity_wall = 45
+	    heat_trans_coeff_outside = 0
+        radial_solid_cal_method = 2
+        radial_fluid_cal_method = 2
+        Biot_number_cal_method = 3
+        wall_nusselt_number_method = 3
+	</WALL>
+  </GEOMETRY>
+  <INITIAL>
+    T = 973
+    P = 101325
+    velocity = 5.0
+    <MASSFRAC>
+      CH4    0.0799
+      O2     0.0799
+      N2	 *
+    </MASSFRAC>
+  </INITIAL>
+  <PROCESS>
+    isothermal = n
+    adiabatic = n
+    mass_transfer = n
+    pseudo_homogeneous = n
+    T_solid_balance = n
+    shell_side_energy_equation = n
+  </PROCESS>
+  <SOLVER>
+    h = 1e-10
+    atol = 1e-07
+    rtol = 1e-06
+    IPos = 1
+  </SOLVER>
+  <OUTPUT>
+    fileNr=1
+    write_molefractions = y
+    write_massfractions = y
+    write_transfer_coeff = n
+  </OUTPUT>
+</PBR>
+
+

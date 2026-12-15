@@ -1,0 +1,18 @@
+<MECHANISM>
+  <GASPHASE>
+    file="noo2m"
+  </GASPHASE>
+
+  <SURFACE name="Pt">
+    file="noo2sm"
+
+#    <GLOBAL>
+#      NO(s) > NO + PT(s)
+#      <Arrhenius>
+#        A/cm_units=1e16
+#        Ea/kJ_mol=90
+#      </Arrhenius>
+#    </GLOBAL>
+
+  </SURFACE>
+</MECHANISM>

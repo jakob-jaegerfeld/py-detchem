@@ -1,0 +1,91 @@
+site_name: py-detchem
+site_description: A Python suite for running and analysing DETCHEM simulations and mechanisms.
+repo_url: https://github.com/jakob-jaegerfeld/py-detchem
+repo_name: jakob-jaegerfeld/py-detchem
+
+docs_dir: docs/user
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  features:
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - "What is py-detchem?": getting_started/what_is_pydetchem.md
+      - Installation: getting_started/installation.md
+      - Quickstart: getting_started/quickstart.md
+  - Basics:
+      - SpeciesDatabase: basics/species_database.md
+      - SurfaceMechanism: basics/surface_mechanism.md
+      - Running Simulations: basics/running_simulations.md
+  - Driver Guides:
+      - Batch: guides/batch.md
+      - Channel: guides/channel.md
+      - Equil: guides/equil.md
+      - PBR: guides/pbr.md
+      - Surfprobe: guides/surfprobe.md
+  - Catalytic experiments:
+      - Light-off: guides/light_off.md
+  - Utils:
+      - CLI: utils/cli.md
+      - Packaged Mechanisms: utils/packaged_mechanisms.md
+      - Energy diagrams: utils/energy_diagram.md
+  - API Reference:
+      - Drivers:
+          - Batch: driver/batch.md
+          - Channel: driver/channel.md
+          - Equil: driver/equil.md
+          - PBR: driver/pbr.md
+          - Surfprobe: driver/surfprobe.md
+      - SpeciesDatabase: api/species_database.md
+      - SurfaceMechanism: api/surface_mechanism.md
+      - Utils:
+          - CLI: api/cli.md
+          - Packaged Mechanisms: api/packaged_mechanisms.md
+          - Energy diagrams: api/energy_diagram.md
+
+
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.arithmatex:
+      generic: true
+  - tables
+  - toc:
+      permalink: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

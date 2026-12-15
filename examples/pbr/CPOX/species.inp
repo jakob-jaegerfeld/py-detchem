@@ -1,0 +1,16 @@
+ <SPECIES>
+  <PARAMETERS>
+  </PARAMETERS>
+  <GASPHASE>
+    CH4      O2       H2       H2O      CO       CO2 
+    N2       
+  </GASPHASE>
+  <SURFACE name="RH" mol/cm2=2.72e-9>
+     RH(s)   H2O(s)  H(s)    O(s)    OH(s)   CO(s)   C(s)    
+     CH3(s)  CH2(s)  CH(s)   CO2(s)   CH4(s) 
+    <INITIAL> 
+O(s) *
+    </INITIAL>
+  </SURFACE>
+</SPECIES>
+

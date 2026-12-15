@@ -1,0 +1,13 @@
+---
+description: Use the project virtualenv for Python commands
+alwaysApply: true
+---
+
+# Python environment
+
+- Run Python/pytest via `.venv`:
+  - Linux/WSL: `.venv/bin/python`, `.venv/bin/pytest`
+  - Windows: `.venv\Scripts\python.exe`, `.venv\Scripts\pytest.exe`
+- Prefer `.venv/bin/pytest src/detchem/drivers/Equil` over bare `pytest`.
+- Do not create a new venv or install packages globally unless asked.
+- If `.venv` is missing, say so and stop — do not silently use system Python.

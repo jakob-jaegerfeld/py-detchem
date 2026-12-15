@@ -1,0 +1,37 @@
+---
+description: Conventions for DETCHEM specs, SCHEMA.yaml, and example corpus
+globs: docs/specs/**/*,examples/**/*
+alwaysApply: false
+---
+
+# Specs, SCHEMA, and examples
+
+## Layout
+
+- Per binary: `docs/specs/<binary>/{INPUT,OUTPUT,EXAMPLE,SCHEMA}.yaml` — SCHEMA is `SCHEMA.yaml`.
+- Shared notes: `docs/specs/_shared/`. Raw PDF extracts: `docs/specs/_raw/` (do not treat as primary).
+- Examples: `examples/<binary>/<case>/` with app `.inp`, short `README.md`, and real outputs when available. Index: `examples/INDEX.md`.
+
+## Truth order
+
+1. Working example `.inp` / outputs  
+2. SCHEMA / cleaned specs  
+3. Driver code  
+
+## SCHEMA.yaml conventions
+
+Keep all three binaries consistent:
+
+- Bool defaults: YAML `true` / `false` (not `y`/`n`).
+- Primary keys: example/underscore spellings; spaced manual forms → `aliases`.
+- Every input key/block: `coverage: both | manual_only | example_only`.
+- `output.files`: `name` + `pattern` (+ `example` when known); `enabled_by` = member name, `always`, or `null`.
+- Record conflicts under top-level `notes` (prefer examples).
+
+When editing SCHEMA, normalize only — do not invent DETCHEM keys.
+
+## Example corpus
+
+- One folder = one case; README states what tags it exercises.
+- Prefer tag diversity over near-duplicate runs.
+- Update `examples/INDEX.md` when adding/removing cases.

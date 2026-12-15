@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-detchem"
+version = "0.0.1"
+authors = [
+  { name="P. Jakob Jägerfeld", email="jakob.jaegerfeld@kit.edu" },
+]
+description = "A Python suite for running and analysing DETCHEM simulations and mechanisms."
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "BSD-3-Clause"
+license-files = ["LICEN[CS]E*"]
+dependencies = [
+    "numpy>=1.26.2",
+    "scipy>=1.17.1",
+    "graphviz>=0.21"
+]
+
+[project.optional-dependencies]
+docs = ["mkdocs-material"]
+dev = [
+    "pytest",
+    "jupyter",
+]
+
+[project.scripts]
+py-detchem = "detchem.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pypa/sampleproject"
+Issues = "https://github.com/pypa/sampleproject/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+detchem = ["mechanisms/data/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/detchem", "tests"]

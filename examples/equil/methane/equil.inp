@@ -1,0 +1,25 @@
+<EQUIL>
+  <SPECIES>
+    H2  O2  OH  H2O H O H2O2 CH4 CO2 CO N2
+  </SPECIES>
+  <CONDENSED>
+    C  2.26 [g/cm3]
+  </CONDENSED>
+
+  p=1013.25[hPa]
+#  T=1000
+  <T> from 100[degC] to 1000[degC] step 10[K] </T>
+  const p T
+
+
+  <MOLEFRAC>
+    CH4 .15	
+    O2  .15
+    N2  *
+  </MOLEFRAC>
+
+  atol=1.d-20
+  rtol=1.d-6
+  Ttol=0.1
+</EQUIL>
+

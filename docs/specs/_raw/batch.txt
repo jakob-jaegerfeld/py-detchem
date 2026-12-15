@@ -1,0 +1,330 @@
+8.2 User Input
+Before running DETCHEMBATCH the user must prepare an input file batch.inp. The program considers four
+batch reactor types:
+1. with user-defined volume and temperature profiles
+2. with user-defined pressure and temperature profiles
+3. with user-defined volume profile (isenthalpic or adiabatic reactor)
+4. with user-defined pressure profile (isenthalpic or adiabatic reactor)
+Examples for these four cases are shown in the table below.
+The file batch.inp starts with the species and mechanism definition section, that can appear directly in the
+input file or can be included from external input files. In addition, the files thermdata and moldata must be
+located in the executing directory. Alternatively, the pre-processed input file detchem.inp can be included.
+example 1
+{include species.inp}
+{include mech.inp}
+<BATCH>
+solver_id = 0 # 0 LIMEX, 1 DAESOL
+p/Pa = 8000.d0
+A/m2 = 1.0
+time = 100
+h = 1.0e-08
+hmax = 1.d0
+rtol = 1.0e-02
+atol = 1.0e-09
+<MOLEFRAC>
+C3H6 0.996
+CH4 0.003
+C3H8 0.001
+</MOLEFRAC>
+<V_PROFILE>
+0.0 1.5
+30.0 1.0
+70.0 1.5
+100.0 1.0
+</V_PROFILE>
+<T_PROFILE>
+0.0 1173
+50.0 1273
+100.0 1173
+</T_PROFILE>
+<OUTPUT>
+mole = y
+concentration = y
+mole_fraction = y
+mass_fraction = y
+fileNr = 1
+dt_out = 0.01
+monitor = 1
+</OUTPUT>
+</BATCH>
+example 2
+{include species.inp}
+{include mech.inp}
+<BATCH>
+solver_id = 0 # 0 LIMEX, 1 DAESOL
+V/m3 = 1.0
+A/m2 = 1.0
+time = 100
+h = 1.0e-08
+hmax = 1.d0
+rtol = 1.0e-02
+atol = 1.0e-09
+<MOLEFRAC>
+C3H6 0.996
+CH4 0.003
+C3H8 0.001
+</MOLEFRAC>
+<P_PROFILE>
+0.0 8000
+30.0 10000
+70.0 8000
+100.0 10000
+</P_PROFILE>
+<T_PROFILE>
+0.0 1173
+50.0 1273
+100.0 1173
+</T_PROFILE>
+<OUTPUT>
+mole = y
+concentration = y
+mole_fraction = y
+mass_fraction = y
+fileNr = 1
+dt_out = 0.01
+monitor = 1
+</OUTPUT>
+</BATCH>
+8.2. USER INPUT 69
+example 3
+{include species.inp}
+{include mech.inp}
+<BATCH>
+solver_id = 1 # 0 LIMEX, 1 DAESOL
+p/Pa = 8000.d0
+A/m2 = 1.0
+time = 100
+h = 1.0e-08
+hmax = 1.d0
+rtol = 1.0e-03
+atol = 1.0e-09
+<MOLEFRAC>
+C3H6 0.996
+CH4 0.003
+C3H8 0.001
+</MOLEFRAC>
+<V_PROFILE>
+0.0 1.5
+30.0 1.0
+70.0 1.5
+100.0 1.0
+</V_PROFILE>
+<CONST_QUANTITY>
+T/K = 1173
+const_quantity = Q # Q or H
+surf_thermdata = n
+</CONST_QUANTITY>
+<OUTPUT>
+mole = y
+concentration = y
+mole_fraction = y
+mass_fraction = y
+fileNr = 1
+dt_out = 0.01
+monitor = 1
+</OUTPUT>
+</BATCH>
+example 4
+{include species.inp}
+{include mech.inp}
+<BATCH>
+solver_id = 1 # 0 LIMEX, 1 DAESOL
+V/m3 = 1.0
+A/m2 = 1.0
+time = 100
+h = 1.0e-08
+hmax = 1.d0
+rtol = 1.0e-02
+atol = 1.0e-09
+monitor = 1
+<MOLEFRAC>
+C3H6 0.996
+CH4 0.003
+C3H8 0.001
+</MOLEFRAC>
+<P_PROFILE>
+0.0 8000
+30.0 10000
+70.0 8000
+100.0 10000
+</P_PROFILE>
+<CONST_QUANTITY>
+T/K = 1173
+const_quantity = Q # Q or H
+surf_thermdata = n
+</CONST_QUANTITY>
+<OUTPUT>
+mole = y
+concentration = y
+mole_fraction = y
+mass_fraction = y
+fileNr = 1
+dt_out = 0.01
+</OUTPUT>
+</BATCH>
+The input file must always contain either user-specified pressure (exapmles 1 and 3) or volume (examples
+2 and 4) profile, but not both profiles simultaneously. The user can also define a time-dependent temperature
+profile (examples 1 and 2) or specify adiabatic (examples 3 and 4) or isenthapic conditions. Initial values for
+pressure, volume and/or temperature must be specified, provided the corresponding parameter has no user-
+specified profile. This means that in case of user-defined volume profile, initial pressure is to be given (P/Pa
+in examples 1 and 3), in case of user-defined pressure profile, initial volume is to be given (V/m3 examples 2
+and 4), and in the adiabatic (or isenthalpic) examples initial temperatures (T/K in the <CONST QUANTITY>
+section in examples 3 and 4) have to be specified. The simultaneous presence of user-defined profile and initial
+value for the same parameter (p, V or T ) is ambiguous and causes an error message.
+Profiles are defined by pairs of values. The first value is the time, and the second one is the value of the
+corresponding parameter (p, V or T ). Time must always increase, i.e., each time value must be greater than the
+preceding times. For instance:
+<V_Profile>
+0.0 0.001
+20.0 0.002
+40.0 0.0025
+60.0 0.0028
+100.0 0.003
+</V_Profile>
+The user can specify an arbitrary number of pairs. If the profile consists only of one pair of values, the
+specified parameter (p, V or T ) remains constant during the whole simulation. Intermediate states are deter-
+mined by means of linear interpolation. For example: according to the volume profile shown above, the reactor
+volume after 30 s will be 0.00225 m3.
+70 CHAPTER 8. DETCHEMBATCH
+Adiabatic and isenthalpic conditions are specified in the <CONST QUANTITY> section. It contains the
+initial reactor temperature T/K and the options const quantity and surf thermdata. The const quantity option
+can be set to Q for adiabatic and to H for isenthalpic simulation. For adiabatic-isobaric problems either of
+both values can be used. However, the user is recommended to use const quantity=H in this case because the
+solution converges faster and provides more accurate results. The surf thermdata determines whether thermo-
+dynamic data for the surface species have to be taken into account (y) or not (n). This option ist set to n by
+default because in most cases thermodynamic data for the surface species are not available.
+The options within the <BATCH> tag are as follows:
+solver id=i swtich between the LIMEX (0) and DAESOL (1) solvers (default: 0)
+or:
+solver = LIMEX
+solver = DAESOL
+p=d or
+pressure=d initial pressure [Pa]
+V=d or
+volume=d initial reactor volume [m3]
+A=d or
+surface area=d catalytic surface area [m2]
+time=d integration time [s]
+ini surf=b calculate equilibrium surface coverages for initialization (default: no).
+Implemented only with the LIMEX solver
+cov relax=d under relaxation factor for surface coverages (default: 1)
+atol=d absolute tolerances for concentrations [mol/mˆ3] (default: 1e-12)
+rtol=d relative tolerances for concentrations (default: 1e-6)
+h=d initial integration step size [s] (default: 1e-10)
+hmax=d maximal integration step size [s] (default: not defined, the solver deter-
+mines the step size)
+daesol ESW=d tolerance needed by the DAESOL solver (default: 1.0d-02)
+daesol ETA=d tolerance needed by the DAESOL solver (default: 1.0d-11)
+<MOLEFRAC> initial gas-phase mole fractions
+<MASSFRAC> initial gas-phase mass fractions
+<COVERAGE> initial surface coverages (default: coverages from <SPECIES> section)
+<V Profile> user-specified time dependent volume profile
+<p Profile> user-specified time dependent pressure profile
+<T Profile> user-specified time dependent temperature profile
+<CONST QUANTITY> section to define isenthalpic or adiabatic conditions
+<OUTPUT> output options
+<SENSITIVITY> sensitivity analysis (only with the DAESOL solver)
+The tolerances daesol ESW and daesol ETA are needed by the the DAESOL solver. For simple gas-phase
+problems, default values work fine, but by stiff gas-phase and surface systems convergence difficulties may oc-
+cur. In case of divergence or slow convergence, following values are recommended: daesol ESW in the range
+1E-2 → 1E-7 and daesol ETA in the range 1E-10 → 1E-14.
+The options within the <OUTPUT> tag are:
+8.3. OUTPUT 71
+mole=b output in terms of moles; output file: batch n ***.plt (default: y)
+concentration=b output in terms of concentrations; output file: batch c ***.plt (default:
+n)
+mole fraction=b output in terms of mole fractions for gas-phase species and of coverages
+for surface species; output file: batch x ***.plt (default: n)
+mass fraction=b output in terms of mass fractions for gas-phase species and of coverages
+for surface species; output file: batch y ***.plt (default: n)
+fileNr=i output file number (default: 1)
+dt out=d minimum step size for output [s] (default: none, solution is written at
+every step)
+monitor=i 0 - no time output on the screen, 1 - time output on the screen (default:
+0)
+The options within the <CONST QUANTITY> tag are:
+T=d or
+temperature=d initial temperature [K]
+const quantity H for isenthalpic problems, Q for adiabatic problems (default: H)
+surf thermdata=b thermodynamic data for the surface species (default: n)
+The options within the <SENSITIVITY> tag are:
+complete=b Sensitivity analysis with respect to all kinetic parameters (default: n)
+absolute sensitivity=b output of absolute sensitivities; output file: batch sens abs ***.plt (de-
+fault: n)
+relative sensitivity=b output of relative sensitivities; output file: batch sens rel ***.plt (de-
+fault: n)
+d(n i)/d(lnp j)=b computation of sensitivity values with respect to ln p j (eq. 8.8); (de-
+fault: y)
+threshold lnp=d computation of sensitivity values with respect to ln p j (eq. 8.8) only for
+p j > threshold lnp; (in force only when d(n i)/d(lnp j)=y; default:
+1000)
+The option complete in the <SENSITIVITY> tag determines with respect to which kinetic parameters sensitivity
+coefficients have to be computed. If it is set to yes sensitivities with respect to all reactions will be calculated.
+If complete=n, only flagged reactions in the mechanism file will be taken into account. The flag is the symbol
+(*) and it has to be put before the first kinetic parameter (column 45). In the example below, only the pre-
+exponential factor of the first reaction will be included in the sensitivity analysis.
+CH +H =C +H2 * 1.100E+14 0.0 0.000
+3CH2 +C =C2H +H 0.500E+14 0.0 0.000
+The way DETCHEMBATCH internally computes the sensitivity values is controlled by the option d(n i)/-
+d(lnp j). If it is set to (y), sensitivities Eln p j
+i, j will be calculated, otherwise absolute sensitivities Ei, j will be
+calculated. Relative sensitivities Erel
+i, j are derived from Eln p j
+i, j by multiplying by ni and from Ep j
+i, j by multiplying
+by ni and dividing by p j. The first way is the more accurate one from numerical point of view. Relative
+sensitivities are more useful than absolute sensitivities during mechnism development. For that reason, users
+are recommended to use d(n i)/d(lnp j)=y.
+8.3 Output
+8.3.1 Screen output
+On screen the integration progress is monitored. The values in the column displayed stand for time (monitor =
+1).
+************************************************************************
+**** LIMEX ****
+**** (C) Konrad-Zuse-Zentrum fuer Informationstechnik Berlin (ZIB) ****
+**** version 4.2A1 of 2000/03/17 ****
+************************************************************************
+time,s
+72 CHAPTER 8. DETCHEMBATCH
+0.0000000E+00
+1.0101010E-02
+4.7034414E-01
+1.4703441E+00
+...
+1.0000000E+02
+BATCH finished!
+DETCHEM -- copyright by O. Deutschmann
+For further information visit www.detchem.com
+8.3.2 batch ***.plt
+DETCHEMBATCH produces four output files: batch n ***.plt, batch c ***.plt, batch x ***.plt and batch y -
+***.plt. The output files are in TECPLOT format. TECPLOT will create a line graph upon loading a plt file.
+Nevertheless, this format also allows for easy import into spreadsheet programs like Microsoft Excel. The
+variables in the files are: time, pressure, volume, temperature and species data. Species data can be written as:
+1. mole numbers - prefixed with n and written in batch n ***.plt
+2. concentrations - prefixed with c and written in batch c ***.plt
+3. mole fractions - prefixed with x and written in batch x ***.plt (only gas-phase species)
+4. mass fractions - prefixed with y and written in batch y ***.plt (only gas-phase species)
+5. coverages - prefixed with cov and written in batch x ***.plt and batch y ***.plt (only surface species)
+The output of the four plt files is controlled via the options mole, concetration, mole fraction and mass -
+fraction in the <OUTPUT> section. By default, only the batch n ***.plt is written.
+8.3.3 batch sens ***.txt
+Absolute sensitivity coefficients (eq. 8.6) are written to the file batch sens abs***.txt, while relative sensitivi-
+ties (eq. 8.7) are written to batch sens rel***.txt. Both files have a similar structure. The first line contains one
+of the following three strings identifying the kind of the written sensitivity values:
+• SENS ij=d(N i)/d(P j) - for absolute sensitivities Ei, j (in case d(n i)/d(lnp j)=n, only in batch sens -
+abs***.txt)
+• SENS ij=d(N i)/d(lnP j) - for sensitivities Eln p j
+i, j (in case d(n i)/d(lnp j)=y, only in batch sens abs***.txt)
+• SENS ij=d(lnN i)/d(lnP j) - for relative sensitivities Erel
+i, j (only in batch sens rel***.txt)
+The variables’ names for which sensitivity analysis has been done, are listed in a <VARIABLES> tag. Such
+variables could be not only the species’ concentrations ni but pressure P, volume V and temperature T of the
+reactor as well. It is followed by a <REACTIONS> tag, where the reactions and their corresponing parameters (in
+case d(n i)/d(lnp j)=n) or the natural logarithm of the parameters (in case d(n i)/d(lnp j)=y) used for the sen-
+sitivity analysis are listed. The tag also provides information about the kind of each reaction: gas-phase or sur-
+face; Arrhenius, Troe, global or reaction with given sticking coefficient. The <SENSITIVITY VALUES> tag con-
+tains the sensitivity values (Ei, j, Eln p j
+i, j or Erel
+i, j ) computed during the integration time. Files batch sens abs***.txt
+additionally contain the tag <SOLUTION MAX VALUES> where maximal values for all variables for the whole in-
+tegration time are stored.

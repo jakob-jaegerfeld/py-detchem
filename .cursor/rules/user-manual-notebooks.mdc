@@ -1,0 +1,23 @@
+---
+description: User-manual Jupyter notebooks sync with MkDocs pages and assets
+globs: docs/user/**/*
+alwaysApply: false
+---
+
+# User-manual notebooks
+
+Notebooks under `docs/user/notebooks/` are the source of truth for runnable examples and figure regeneration for the matching page under `docs/user/guides/`, `docs/user/utils/`, `docs/user/basics/`, or `docs/user/getting_started/`.
+
+- On every notebook-backed markdown page, put this admonition immediately under the H1 (same title/sentence; only the path/filename changes):
+
+```markdown
+!!! example "Jupyter Notebook"
+    Download the runnable example for this page: [`name.ipynb`](../notebooks/name.ipynb)
+```
+
+- Write committed PNGs to `docs/user/assets/<guides|utils|getting_started|basics>/<name>/` from the notebook via `Path("../assets/...")`, `mkdir`, and `savefig(..., dpi=150, bbox_inches="tight")` (or equivalent render).
+- Mirror setup/plotting code into the markdown fenced blocks, but **omit** asset I/O (`Path` / `mkdir` / `savefig` / `print("Wrote …")`).
+- Embed figures with `![...](../assets/...){ width="..." }`.
+- Prefer a short notebook header cell naming the backed markdown page and listing asset paths.
+- Keep notebook and markdown code in sync; regenerate and commit assets when plots change.
+- Do not list notebooks in `mkdocs.yml` nav.

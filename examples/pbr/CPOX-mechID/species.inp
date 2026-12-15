@@ -1,0 +1,30 @@
+ <SPECIES>
+  <PARAMETERS>
+    DCSGMAX = 500
+    DCSMMAX = 500
+  </PARAMETERS>
+  <GASPHASE>
+    CH4      O2       H2       H2O      CO       CO2 
+    N2       H        O        OH
+  </GASPHASE>
+  <SURFACE name="Pt" mol/cm2=2.72e-9>
+     _Pt_   H2O_Pt  H_Pt    O_Pt    OH_Pt   CO_Pt   C_Pt    
+     CH3_Pt  CH2_Pt  CH_Pt   CO2_Pt   CH4_Pt COOH_Pt
+
+    <INITIAL> 
+      O_Pt *
+    </INITIAL>
+  </SURFACE>
+
+  <SURFACE name="RH" mol/cm2=2.72e-9>
+     RH(s)   H2O(s)  H(s)    O(s)    OH(s)   CO(s)   C(s)    
+     CH3(s)  CH2(s)  CH(s)   CO2(s)   CH4(s) 
+    <INITIAL> 
+        O(s) *
+    </INITIAL>
+  </SURFACE>
+
+
+</SPECIES>
+
+

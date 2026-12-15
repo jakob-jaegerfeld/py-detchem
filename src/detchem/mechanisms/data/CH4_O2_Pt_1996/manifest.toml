@@ -1,0 +1,5 @@
+surface_name = "Pt"
+surface_site = "_Pt_"
+surface_site_density = 2.72e-09
+author = "O. Deutschmann, R. Schmidt, F. Behrendt, J. Warnatz"
+doi = "10.1016/S0082-0784(96)80400-0"

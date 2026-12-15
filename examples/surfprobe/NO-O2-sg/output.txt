@@ -1,0 +1,76 @@
+
+************************************************************************
+****                            DETCHEM                             ****
+****   O. Deutschmann, S. Tischer, S. Kleditzsch, V. Janardhanan,   ****
+****        C. Correa, D. Chatterjee, N. Mladenov, H.D. Minh        ****
+****                H. Karadeniz, M. Hettel, V.Menon                ****
+************************************************************************
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+
+
+The software is distributed by the STZ 240 Reaktive Str�mungen,  
+Heidelberg, within the Steinbeis-Stiftung. For further information read  
+the manual, which can be downloaded from www.detchem.com, or contact  
+the authors at mail@detchem.com. 
+
+No guarantee of faultless performance of the software is given. 
+
+Neither the DAE solvers, mathematical libraries nor the necessary  
+compilers are part of DETCHEM. 
+
+Reaction mechanisms are not part of the software. Published reaction  
+mechanisms can be downloaded from www.detchem.com/mechanisms for free. 
+
+
+************************************************************************
+****                       DETCHEM SURFPROBE                        ****
+****    Vinod M Janardhanan, Steffen Tischer & Olaf Deutschmann     ****
+************************************************************************
+
+ Initial Values
+ Time of integration (s) :    0.0000000000000000     
+ Temperature (K)         :    1200.0000000000000     
+ Pressure (Pa)           :    100000.00000000000     
+ Gas Species     Mass fraction       Mole fraction     concentration (mol/m**3) 
+ NO              0.00000000          0.00000000          0.00000000
+ O2              0.00000000          0.00000000          0.00000000
+ NO2             0.15431558          0.10000000          1.00226996
+ O               0.00000000          0.00000000          0.00000000
+ N2              0.84568442          0.90000000          9.02042962
+ Initial Coverage 
+ PT(s)      :     1.0000000000000000     
+ O(s)       :     0.0000000000000000     
+ NO2(s)     :     0.0000000000000000     
+ NO(s)      :     0.0000000000000000     
+
+************************************************************************
+****                             LIMEX                              ****
+**** (C) Konrad-Zuse-Zentrum fuer Informationstechnik Berlin (ZIB)  ****
+****                  version 4.2A1 of 2000/03/17                   ****
+************************************************************************
+
+ Coverage after    100.00000000000000      s:
+ PT(s)     :    0.44510821735842770     
+ O(s)      :    0.55478603279999639     
+ NO2(s)    :     1.0550724460620868E-004
+ NO(s)     :     1.3443609410418216E-007
+ Fluxes at surface:    mole/(m**2 s)           kg/(m**2 s)
+ NO                     0.44214221E+01          0.13266963E+00
+ O2                     0.22107111E+01          0.70740102E-01
+ NO2                   -0.44214221E+01         -0.20340974E+00
+ O                      0.00000000E+00          0.00000000E+00
+ N2                     0.00000000E+00          0.00000000E+00
+
+ Net surface mass flux :    3.0531133177191805E-016   kg/(m**2 s)
+
+ d(Coverage)/dt after    100.00000000000000      s:
+ PT(s)                 -0.14367592E-08
+ O(s)                   0.15347201E-08
+ NO2(s)                -0.91430131E-09
+ NO(s)                  0.19592171E-09
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+

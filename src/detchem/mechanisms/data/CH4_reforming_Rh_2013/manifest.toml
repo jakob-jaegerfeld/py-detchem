@@ -1,0 +1,5 @@
+surface_name = "Rh"
+surface_site = "Rh(s)"
+surface_site_density = 2.72e-09
+author = "C. Karakaya, L. Maier, O. Deutschmann"
+doi = "10.1002/kin.20980"

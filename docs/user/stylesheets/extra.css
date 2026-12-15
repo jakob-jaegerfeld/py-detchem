@@ -1,0 +1,15 @@
+/* Use quote-grey for example admonitions (notebook callouts). */
+.md-typeset .admonition.example,
+.md-typeset details.example {
+  border-color: #9e9e9e;
+}
+
+.md-typeset .example > .admonition-title,
+.md-typeset .example > summary {
+  background-color: rgba(158, 158, 158, 0.1);
+}
+
+.md-typeset .example > .admonition-title::before,
+.md-typeset .example > summary::before {
+  background-color: #9e9e9e;
+}

@@ -1,0 +1,264 @@
+# Machine-readable contract for DETCHEMSURFPROBE.
+# Derived from INPUT.md / OUTPUT.md / EXAMPLE.md + examples/surfprobe/NO-O2-sg
+# (+ INDEX.md). Truth order on conflict: examples > manual (see notes).
+#
+# Conventions (aligned with channel/equil/pbr SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer example spellings; manual aliases listed under aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: surfprobe
+application_file: surfprobe.inp
+root_tag: SURFPROBE
+
+notes:
+  - "Corpus is a single case: examples/surfprobe/NO-O2-sg/ (manual §6.2 style)."
+  - "Example uses unit-bearing members T/K and p/Pa; INPUT.md also lists T/temperature and p/pressure."
+  - "CHEMSURF analytical/write_file appear in the example; write_file produces chemsurf.plt (not a driver output field)."
+  - "MASSFRAC, composition balance '*', and optional <SURFACE> initial coverages are manual-only (not in corpus)."
+  - "Washcoat SURFACE-MODEL tags are supported (manual_only): MIXED_DIFF, RANDOM_PORE, MOLECULAR_DIFF, KNUDSEN_DIFF, EFF_MODEL — see _shared/surface-models.md. No Surfprobe corpus case exercises them yet."
+  - "Primary structured output is coverages parsed from screen stdout (Coverage after block)."
+
+preamble:
+  include:
+    form: "{include <file>}"
+    coverage: both
+    seen_in:
+      - examples/surfprobe/NO-O2-sg
+      - docs/specs/surfprobe/EXAMPLE.md
+  SURFACE-MODEL:
+    coverage: both
+    seen_in:
+      - examples/surfprobe/NO-O2-sg
+      - docs/specs/surfprobe/EXAMPLE.md
+    notes: >
+      Shared docs: docs/specs/_shared/surface-models.md.
+      Corpus uses CHEMSURF + Fcatgeo; washcoat diffusion tags are valid manual_only input.
+    keys:
+      CHEMSURF:
+        time:
+          type: float
+          required: false
+          default: 1
+          aliases: []
+          unit: s
+          coverage: both
+        analytical:
+          type: bool
+          required: false
+          default: false
+          aliases: []
+          unit: null
+          coverage: both
+        write_file:
+          type: bool
+          required: false
+          default: false
+          aliases: ["write file"]
+          unit: null
+          coverage: both
+        hini:
+          type: float
+          required: false
+          default: 1.0e-8
+          aliases: []
+          unit: s
+          coverage: manual_only
+        rTol:
+          type: float
+          required: false
+          default: 1.0e-4
+          aliases: [rtol]
+          unit: null
+          coverage: manual_only
+        aTol:
+          type: float
+          required: false
+          default: 1.0e-20
+          aliases: [atol]
+          unit: null
+          coverage: manual_only
+      Fcatgeo:
+        type: float
+        required: false
+        default: 1
+        aliases: ["Fcat/geo"]
+        unit: null
+        coverage: both
+        notes: "Member form Fcatgeo = <float> in the example."
+      MIXED_DIFF:
+        coverage: manual_only
+        notes: "Pick one washcoat diffusion tag. Nested shape aligns with channel SCHEMA / _shared/surface-models.md."
+        keys:
+          ZONE:
+            ngrid: { type: int, coverage: manual_only }
+            aspect: { type: float, coverage: manual_only }
+            thickness: { type: float, coverage: manual_only }
+          porosity: { type: float, coverage: manual_only }
+          tau: { type: float, coverage: manual_only }
+          diameter: { type: float, coverage: manual_only }
+          SOLVER:
+            time: { type: float, coverage: manual_only }
+            hini: { type: float, coverage: manual_only }
+            rtol: { type: float, coverage: manual_only }
+            atol: { type: float, coverage: manual_only }
+      RANDOM_PORE:
+        coverage: manual_only
+        keys:
+          ZONE:
+            thickness: { type: float, coverage: manual_only }
+            ngrid: { type: int, coverage: manual_only }
+          MACRO:
+            porosity: { type: float, coverage: manual_only }
+            diameter: { type: float, coverage: manual_only }
+          MICRO:
+            porosity: { type: float, coverage: manual_only }
+            diameter: { type: float, coverage: manual_only }
+          SOLVER:
+            time: { type: float, coverage: manual_only }
+      MOLECULAR_DIFF:
+        coverage: manual_only
+        notes: "Same ZONE/porosity/tau/SOLVER family as MIXED_DIFF; see _shared/surface-models.md."
+        keys: {}
+      KNUDSEN_DIFF:
+        coverage: manual_only
+        notes: "Same ZONE/porosity/diameter/SOLVER family as MIXED_DIFF; see _shared/surface-models.md."
+        keys: {}
+      eff_model:
+        type: string
+        coverage: manual_only
+        aliases: [EFF_MODEL, Eff_Model]
+        notes: "Scalar species name or <EFF_MODEL> species list + optional threshold."
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+
+input:
+  SURFPROBE:
+    required: true
+    coverage: both
+    keys:
+      T:
+        type: float
+        required: true
+        default: null
+        aliases: [temperature, "T/K"]
+        unit: K
+        coverage: both
+        notes: "Corpus writes T/K = 1200."
+
+      p:
+        type: float
+        required: true
+        default: null
+        aliases: [pressure, "p/Pa"]
+        unit: Pa
+        coverage: both
+        notes: "Corpus writes p/Pa = 1.0d05."
+
+    children:
+      GASPHASE:
+        required: true
+        coverage: both
+        notes: "Contains MOLEFRAC or MASSFRAC."
+        keys: {}
+        children:
+          MOLEFRAC:
+            required: conditional
+            form: species_value_lines
+            allows_balance: "*"
+            coverage: both
+            notes: "Corpus: NO2 0.1, N2 0.9 (no '*' balance)."
+            keys:
+              species:
+                type: string
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: both
+              fraction:
+                type: "float or *"
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: both
+
+          MASSFRAC:
+            required: conditional
+            form: species_value_lines
+            allows_balance: "*"
+            coverage: manual_only
+            notes: "Documented in INPUT.md; not in corpus."
+            keys:
+              species:
+                type: string
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: manual_only
+              fraction:
+                type: "float or *"
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: manual_only
+
+      SURFACE:
+        required: false
+        form: species_value_lines
+        coverage: manual_only
+        notes: "Optional initial coverages; default from species definition. Not in corpus."
+        keys:
+          species:
+            type: string
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: manual_only
+          coverage_value:
+            type: "float or *"
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: manual_only
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+output:
+  files:
+    - name: stdout
+      pattern: stdout.log
+      enabled_by: always
+      example: examples/surfprobe/NO-O2-sg/output.txt
+      coverage: both
+      notes: >
+        Screen capture. Driver parses the Coverage after block into coverages.
+        Example corpus stores the same text as output.txt.
+
+    - name: chemsurf.plt
+      pattern: chemsurf.plt
+      enabled_by: write_file
+      example: examples/surfprobe/NO-O2-sg/chemsurf.plt
+      coverage: example_only
+      notes: "Optional CHEMSURF artifact; not exposed on SurfprobeOutput."
+
+  screen:
+    after_success:
+      - "Banner — DETCHEM SURFPROBE."
+      - "Initial Values — T, p, gas fractions/concentrations, Initial Coverage."
+      - "LIMEX banner."
+      - "Coverage after <time> s — steady coverages (driver coverages)."
+      - "Fluxes at surface — molar and mass fluxes (screen-only in driver API)."
+      - "d(Coverage)/dt after <time> s — residual rates (screen-only)."
+    notes: "Use d(Coverage)/dt magnitudes to judge whether the surface reached steady state."

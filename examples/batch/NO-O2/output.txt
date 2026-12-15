@@ -1,0 +1,126 @@
+
+************************************************************************
+****                            DETCHEM                             ****
+****   O. Deutschmann, S. Tischer, S. Kleditzsch, V. Janardhanan,   ****
+****        C. Correa, D. Chatterjee, N. Mladenov, H.D. Minh        ****
+****                H. Karadeniz, M. Hettel, V.Menon                ****
+************************************************************************
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+
+
+The software is distributed by the STZ 240 Reaktive Str�mungen,  
+Heidelberg, within the Steinbeis-Stiftung. For further information read  
+the manual, which can be downloaded from www.detchem.com, or contact  
+the authors at mail@detchem.com. 
+
+No guarantee of faultless performance of the software is given. 
+
+Neither the DAE solvers, mathematical libraries nor the necessary  
+compilers are part of DETCHEM. 
+
+Reaction mechanisms are not part of the software. Published reaction  
+mechanisms can be downloaded from www.detchem.com/mechanisms for free. 
+
+
+************************************************************************
+****                         DETCHEM BATCH                          ****
+****            N. Mladenov, S. Tischer, O. Deutschmann             ****
+************************************************************************
+
+************************************************************************
+****                             LIMEX                              ****
+**** (C) Konrad-Zuse-Zentrum fuer Informationstechnik Berlin (ZIB)  ****
+****                  version 4.2A1 of 2000/03/17                   ****
+************************************************************************
+
+    time,s
+    0.0000000E+00
+    5.0257328E-02
+    1.0029203E-01
+    1.5029727E-01
+    2.0053533E-01
+    2.5091602E-01
+    3.0094415E-01
+    3.5096073E-01
+    4.0112846E-01
+    4.5125440E-01
+    5.0162600E-01
+    5.5174469E-01
+    6.0181186E-01
+    6.5288262E-01
+    7.0296134E-01
+    7.5312557E-01
+    8.0312572E-01
+    8.5318043E-01
+    9.0345166E-01
+    9.5351645E-01
+    1.0036945E+00
+    1.0539270E+00
+    1.1051606E+00
+    1.1561981E+00
+    1.2064158E+00
+    1.2564231E+00
+    1.3064885E+00
+    1.3569644E+00
+    1.4079703E+00
+    1.4652533E+00
+    1.5173729E+00
+    1.5676144E+00
+    1.6178598E+00
+    1.6683451E+00
+    1.7239296E+00
+    1.7741991E+00
+    1.8255701E+00
+    1.8796068E+00
+    1.9298607E+00
+    1.9915322E+00
+    2.0418117E+00
+    2.0951670E+00
+    2.1452516E+00
+    2.2117820E+00
+    2.2617860E+00
+    2.3139191E+00
+    2.3788887E+00
+    2.4337738E+00
+    2.4878250E+00
+    2.5481934E+00
+    2.6082680E+00
+    2.7052443E+00
+    2.7569715E+00
+    2.8073521E+00
+    2.8577252E+00
+    2.9078208E+00
+    3.0087815E+00
+    3.0713029E+00
+    3.1277134E+00
+    3.2188817E+00
+    3.2958960E+00
+    3.3545470E+00
+    3.4292788E+00
+    3.4814014E+00
+    3.5352612E+00
+    3.6327885E+00
+    3.6942289E+00
+    3.8003732E+00
+    3.8709490E+00
+    3.9892620E+00
+    4.0424768E+00
+    4.1168027E+00
+    4.1983593E+00
+    4.2579311E+00
+    4.3377827E+00
+    4.4238466E+00
+    4.5133689E+00
+    4.5696382E+00
+    4.6571048E+00
+    4.7499745E+00
+    4.8468272E+00
+    4.9330427E+00
+    5.0000000E+00
+BATCH finished!
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+

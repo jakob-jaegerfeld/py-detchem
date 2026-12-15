@@ -1,0 +1,110 @@
+{include species.inp}
+{include mech.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    hini=1.e-10
+    time=1
+  </CHEMSURF>
+
+  Fcatgeo=20
+
+#  <MIXED_DIFF>
+#     <ZONE>
+#        ngrid=10
+#        aspect=1
+#        thickness=1.e-4
+#     </ZONE>
+#     porosity=0.5
+#     tau=3
+#     diameter=4.e-9
+#
+#     <SOLVER>
+#       time=10
+#       hini=1.e-4
+#       rtol=1.e-4
+#       atol=1.e-20
+#     </SOLVER>
+#  </MIXED_DIFF>
+# eff_model= "NO"
+</SURFACE-MODEL>
+
+ <CHANNEL Version=2.0>
+ <BASICS>
+   title="example NO-O2-sg"
+   planar=y
+   ngrid=50
+   zmax= 5[cm]
+   rmin= 10[mm]   
+   rmax= 12[mm]   
+ </BASICS>
+
+ <SECTION>
+   to= 2[cm]
+   gaschem=y
+   <WALL>
+     surfchem=n
+   </WALL>
+   <INWALL>
+     boundary=y
+     surfchem=n
+   </INWALL>
+ </SECTION>
+
+ <SECTION>
+   to= 3[cm]
+   gaschem=y
+   <WALL>
+     surfchem=n
+   </WALL>
+   <INWALL>
+     boundary=y
+     surfchem=y
+   </INWALL>
+ </SECTION>
+
+ <SECTION>
+   to= 5[cm]
+   gaschem=y
+   <WALL>
+     surfchem=n
+   </WALL>
+   <INWALL>
+     boundary=y
+     surfchem=n
+   </INWALL>
+ </SECTION>
+
+
+ <SOLVER>
+   hini=1.e-10
+   hmax=0.01
+ </SOLVER>
+
+ <OUTPUT>
+   outg=y
+   outs=y
+   outflux=y
+   summary=y
+   file=1  
+   monitor=1
+   molefrac=y
+ </OUTPUT>
+
+ <INLET>
+   T0= 300[K]   
+   u0= 0.1[m/s] 
+   p= 1[bar]
+   <MASSFRAC>
+     NO2  0.10
+     N2  *
+   </MASSFRAC>
+ </INLET>
+
+ <TPROFILE>
+   <DISCRETE> 
+     0.000    800
+   </DISCRETE> 
+ </TPROFILE>
+
+ </CHANNEL>

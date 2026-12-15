@@ -1,0 +1,106 @@
+{include chem_Pd.inp}
+<SURFACE-MODEL>
+    <CHEMSURF>
+        hini=1e-08 # 1.e-08
+        time=0.05 # 1.e-01
+        aTol=1e-20 # 1.e-20
+        rTol=0.0001 # 1.e-04
+    </CHEMSURF>
+    Fcatgeo=37.70300389
+    <RANDOM_PORE>
+        <ZONE>
+            thickness=32.d-06
+            ngrid=15
+        </ZONE>
+        <MACRO>
+            porosity=0.22
+            diameter=1.45d-6
+        </MACRO>
+        <MICRO>
+            porosity=0.25
+            diameter=18d-9
+        </MICRO>
+        <SOLVER>
+            time=1
+        </SOLVER>
+    </RANDOM_PORE>
+    <EFF_MODEL>
+        O2
+        CO
+       CO2
+        NO
+       NO2
+       N2O
+        N2
+     threshold = 1e-5
+    </EFF_MODEL>
+</SURFACE-MODEL>
+<CHANNEL>
+    <BASICS>
+        ngrid =  30
+        zmax =  0.03 # 3.200000e-02
+        rmax =  6.2083e-04
+    </BASICS>
+    <SECTION>
+        <WALL>
+            surfchem = y
+            # adiabatic=y
+        </WALL>
+    </SECTION>
+    <SOLVER>
+        hini = 1e-10 # 1e-10
+        hmin = 9.721988478121723e-21 # 1e-20
+        hmax = 0.0001 # 1e-04
+        bulk = N2
+    </SOLVER>
+    <OUTPUT>
+        outg=y
+        outs=y
+        outflux=y
+        summary=n
+        file=1
+        copy=n
+        monitor = 0
+        molefrac=y
+        minstep=3.2e-5
+    </OUTPUT>
+    <INLET>
+        T0 = 626.184529875
+        P =  1.000000e+05
+        u0 = 1.908479174114705 # 2.266659e+00
+        <MOLEFRAC>
+             O2   0.0 # 0.000000e+00
+             CO   0.0024963140625833 # 2.496314e-03
+             CO2  0.0 # 0.000000e+00
+             # H2   0.0 # 0.000000e+00
+             # H2O  0.0 # 0.000000e+00
+             NO   0.0024312556781666 # 2.431256e-03
+             # CH4  0.0 # 0.000000e+00
+             NO2  3.19680191666667e-06 # 3.196802e-06
+             N2O  0.0 # 0.000000e+00
+             # NH3  0.0 # 0.000000e+00
+             N2   *
+        </MOLEFRAC>
+    </INLET>
+    <TPROFILE>
+        <LINEAR>
+            0.0000   625.3046219286576
+            0.0005   634.0429321193014
+            0.0025   641.0098238095709
+            0.0045   646.2863660356358
+            0.0065   649.4828178628668
+            0.0085   650.8378347464741
+            0.0105   651.4545596613559
+            0.0125   652.07303796583
+            0.0145   652.8156163827152
+            0.0165   653.570331050905
+            0.0185   654.2534836650215
+            0.0205   654.7996444004448
+            0.0225   655.1630867064091
+            0.0245   655.3294416923642
+            0.0265   655.2774680114605
+            0.0285   654.9747888315665
+            0.0300   654.4194755526823
+        </LINEAR>
+    </TPROFILE>
+</CHANNEL>

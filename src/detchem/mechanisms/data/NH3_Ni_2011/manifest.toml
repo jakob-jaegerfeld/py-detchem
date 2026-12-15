@@ -1,0 +1,5 @@
+surface_name = "Ni"
+surface_site = "NI(s)"
+surface_site_density = 2.66e-09
+author = "S. Appari, V.M. Janardhanan, S. Jayanti, L. Maier, S. Tischer, O. Deutschmann"
+doi = "10.1016/j.ces.2011.07.007"

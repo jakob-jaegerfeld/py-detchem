@@ -1,0 +1,50 @@
+{include species.inp}
+{include mech.inp}
+
+ <CHANNEL Version=2.0>
+ <BASICS>
+   title="example NO-O2-g"
+   ngrid=15
+   zmax=1   
+   rmax=0.01   
+ </BASICS>
+
+ <SECTION>
+   gaschem=y
+   <WALL>
+     surfchem=n
+   </WALL>
+ </SECTION>
+
+ <SOLVER>
+   hini=1.d-10
+   hmax=0.01
+ </SOLVER>
+
+ <OUTPUT>
+   outg=y
+   outs=n
+   summary=y
+   file=1  
+   copy=y
+   monitor=1
+
+ </OUTPUT>
+
+ <INLET>
+   T0=300   
+   u0=0.1 
+   p=1.00e5
+   <MASSFRAC>
+     NO2  0.10
+     N2  *
+   </MASSFRAC>
+ </INLET>
+
+ <TPROFILE>
+   <DISCRETE> 
+     0.000    1123
+   </DISCRETE> 
+ </TPROFILE>
+
+ </CHANNEL>

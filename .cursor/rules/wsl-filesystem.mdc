@@ -1,0 +1,34 @@
+---
+description: Prefer WSL for filesystem truth; do not trust empty Glob on UNC paths
+alwaysApply: true
+---
+
+# WSL filesystem visibility
+
+This repo lives on WSL Ubuntu at `/home/jakobjaegerfeld/projects/py-detchem`. Cursor often opens it via `\\wsl.localhost\Ubuntu\...` — that UNC path is a view, not a second copy.
+
+## Do not trust empty discovery alone
+
+Workspace tools (especially `Glob`) can report **0 matches** for trees that exist on disk (e.g. newly added `examples/<binary>/`). Before concluding a path is missing:
+
+1. Verify with WSL:
+   `wsl -d Ubuntu -- ls -la /home/jakobjaegerfeld/projects/py-detchem/<path>`
+2. Or run Shell against Linux paths inside WSL when available.
+
+## Prefer WSL for inventory
+
+When UNC/workspace results look empty or stale, do directory listings, `find`, and existence checks through WSL.
+
+## Shell quoting
+
+Avoid nested bash one-liners that PowerShell mangles. Prefer:
+
+```text
+wsl -d Ubuntu -- <simple command>
+```
+
+or a short script file.
+
+## Python / tests
+
+Align with `python-venv.mdc`: run via WSL `.venv/bin/python` and `.venv/bin/pytest` for this project.

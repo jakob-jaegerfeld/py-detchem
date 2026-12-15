@@ -1,0 +1,67 @@
+<SPECIES>
+  <GASPHASE>
+    O2
+	CO
+	CO2
+	H2
+	H2O
+	NO
+	CH4
+	NO2
+	N2O
+	NH3
+	N2
+  </GASPHASE>  
+  <SURFACE name="Pd" mol/m2= 0.0000209 > 
+    Pd(s)
+    O(s)
+    H(s)
+    H2O(s)
+    CO(s)
+    CO2(s) 
+	OH(s)
+	C(s)
+	CH4(s) 
+    CH(s)   
+	CH2(s)  
+	CH3(s)  
+    H3CO(s)    
+	H2(s) 
+	O2(s)
+	COOH(s)
+	N(s)
+	NO(s)
+	NO2(s)
+	N2O(s)
+	NH3(s)
+	NH(s)
+	NH2(s)
+	N2(s)
+    <INITIAL> 
+	 Pd(s) *  
+	</INITIAL> 
+  </SURFACE>  
+</SPECIES>
+
+ <MECHANISM>
+  <SURFACE name="Pd"> 
+  file="NOH2mech"
+  </SURFACE> 
+</MECHANISM>
+
+#<ADJUST>
+#  <Tref>
+#    300 1400        # just two temperatures are sufficient
+#                    # enter more temperatures if certain ranges are more important than others
+#  </Tref>
+#  flag_weight = 0.001   # Note: use flag_weight=0 if marked reactions should not be changed
+#                    # Warning: if dependent reactions are unselected, then ADJUST will fail !
+#  <COV>
+#O(s) $O(s)
+#H(s) $H(s)
+#CO(s) $CO(s)
+#N(s) $CO(s)
+#CO2(s) $NO(s)
+#  </COV>
+#  GUI = yes
+#</ADJUST>

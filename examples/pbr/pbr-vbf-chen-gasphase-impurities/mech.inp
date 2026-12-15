@@ -1,0 +1,126 @@
+<MECHANISM>
+  <GASPHASE>
+    # here you can enter any formula that should be computed 
+    <UDF>
+## EXAMPLE
+#      c_cm=c_NO2*1e6
+#      r_cm=1e10 * exp(-100e3/R/T) * c_cm
+#      rate_SI=r_cm/1e6
+
+# Methanol Synthesis
+# 
+# Vanden Bussche, K.M., Froment, G.F.
+# A Steady-State Kineti# Model for Methanol Synthesis and the Water Gas Shift Reaction on a Commercial Cu/ZnO/Al2O3 Catalyst
+# Journal of Catalysis,
+# 161, 1-10
+# https://doi.org/10.1006/jcat.1996.0156
+
+# Density set for Chen et al.
+# Optimization of Methanol Yield from a Lurgi Reactor
+# Chen, L., Jiang, Q., Song, Z., Posarac, D.
+# Chem. Eng. Technol. 2011, 34, No. 5, 817–822
+
+
+      Rg = 8.314472
+
+# convert concentrations (mol/m3) to pressure (bar)
+      Ph2 = c_H2 * Rg * T / 100000
+      Ph2o = c_H2O * Rg * T / 100000
+      Pco = c_CO * Rg * T / 100000
+      Pco2 = c_CO2 * Rg * T / 100000
+      Pch4 = c_CH4 * Rg * T / 100000
+      Pch3oh = c_CH3OH * Rg * T / 100000
+      Pn2 = c_N2 * Rg * T / 100000
+
+      sqrtKH2_A = 0.499
+      sqrtKH2_B = 17197
+      sqrtKH2 = sqrtKH2_A * exp(sqrtKH2_B/Rg/T)
+
+      KH2O_A = 6.62E-11
+      KH2O_B = 124119
+      KH2O = KH2O_A * exp(KH2O_B/Rg/T)
+
+      KH2O_div_stuff_A = 3453.38
+      KH2O_div_stuff_B = 0
+      KH2O_div_stuff = KH2O_div_stuff_A  #*exp(KH2O_div_stuff_B/Rg/T)
+
+      kprime5aStuff_A = 1.07
+      kprime5aStuff_B = 36696
+      kprime5aStuff = kprime5aStuff_A*exp(kprime5aStuff_B/Rg/T)
+      
+      k1prime_A = 1.22E10
+      k1prime_B = -94765
+      k1prime = k1prime_A * exp(k1prime_B/Rg/T)
+
+      logK1star = 3066 / T - 10.592
+      K1star = 10^(logK1star)
+      
+      loginvK3star = -2073/T + 2.029
+      invK3star = 10^(loginvK3star)
+      K3star = 1/invK3star
+
+      denom1a = 1 + (KH2O_div_stuff)*(Ph2o/Ph2)
+      denom1b = sqrtKH2*sqrt(Ph2) + KH2O*Ph2o
+      denom = denom1a + denom1b
+
+      numerator1a = kprime5aStuff*Pco2*Ph2
+#      numerator1b = (1-(1/K1star)*(Ph2o*Pch3oh)/(Pco2*Ph2*Ph2*Ph2))
+      numerator1b = (1-Ph2o*Pch3oh/Pco2/Ph2/Ph2/Ph2/K1star)
+
+      numerator2a = k1prime*Pco2
+      numerator2b = 1-K3star*(Ph2o*Pco)/(Pco2*Ph2)
+
+#     density of the catalyst, kg/m3
+#     From Chen et al.
+      rhocat = 1190
+      oneminusporosity = 0.715    # 1 - porosity = 1-0.285
+      rhobed = rhocat * oneminusporosity
+
+# Rate 1
+      r1_mol_per_m2_sec = numerator1a*numerator1b/(denom^3)
+
+# Rate 2
+      r2_mol_per_m2_sec = numerator2a*numerator2b/denom
+
+
+# convert to mol/m3-sec for PBR
+# mol/m3/sec = mol/kgcat/s * kgcat / m3 = rate * rhobed
+
+      r1_mol_per_m3_sec = r1_mol_per_m2_sec * rhobed
+      r2_mol_per_m3_sec = r2_mol_per_m2_sec * rhobed
+      r3_mol_per_m3_sec = 9.88E-10 * Pco * Ph2 * rhobed
+      r4_mol_per_m3_sec = 1.2E-9 * Pco * Ph2 * rhobed
+      r5_mol_per_m3_sec = 5.714E-12 * Pco * Ph2 * rhobed
+
+    </UDF>
+
+    # here you define a reaction that uses a rate term calculated in the UDF block
+    <UDF-Reaction>
+       CO2 + 3 H2 > CH3OH + H2O
+       variable="r1_mol_per_m3_sec"
+    </UDF-Reaction>
+
+    <UDF-Reaction>
+       CO2 + H2 > CO + H2O
+       variable="r2_mol_per_m3_sec"
+    </UDF-Reaction>
+
+    <UDF-Reaction>
+       CO + 2 H2 > 0.5 C2H5OH + 0.5 H2O
+       variable="r3_mol_per_m3_sec"
+    </UDF-Reaction>
+
+    <UDF-Reaction>
+       CO + H2 > 0.5 C2H4O2
+       variable="r4_mol_per_m3_sec"
+    </UDF-Reaction>
+
+    <UDF-Reaction>
+       CO + 2 H2 > 0.33333333 NC3H7OH + 0.66666666 H2O
+       variable="r5_mol_per_m3_sec"
+    </UDF-Reaction>
+
+
+  </GASPHASE>
+</MECHANISM>
+

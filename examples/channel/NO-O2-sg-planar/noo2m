@@ -1,0 +1,13 @@
+MECHANISM OF THE NO-O2 REACTION (P. KLAUS 1997)
+****                                                                     
+O       +O       +M(1)    =O2      +M(1)      2.900E+17 -1.000     0.0   
+NO2     +M(1)    =NO      +O       +M(1)      1.100E+16  0.0     275.88
+NO2     +O       =NO      +O2                 1.000E+13  0.0       2.51
+NO2     +NO2     =NO      +NO      +O2        1.600E+12  0.00    109.19
+END                                                                             
+000  COMPLEX REACTIONS                                                          
+END
+COLLISION EFFICIENCIES:
+M(1)    =O2      +N2
+         0.40     0.40
+END

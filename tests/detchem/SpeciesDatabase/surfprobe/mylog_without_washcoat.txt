@@ -1,0 +1,150 @@
+
+************************************************************************
+****                            DETCHEM                             ****
+****   O. Deutschmann, S. Tischer, S. Kleditzsch, V. Janardhanan,   ****
+****        C. Correa, D. Chatterjee, N. Mladenov, H.D. Minh        ****
+****                H. Karadeniz, M. Hettel, V.Menon                ****
+****                 VERSION 2.10.217 ** 2025-12-04                 ****
+************************************************************************
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+
+
+The software is distributed by the STZ 240 Reaktive Strömungen,  
+Heidelberg, within the Steinbeis-Stiftung. For further information read  
+the manual, which can be downloaded from www.detchem.com, or contact  
+the authors at mail@detchem.com. 
+
+No guarantee of faultless performance of the software is given. 
+
+Neither the DAE solvers, mathematical libraries nor the necessary  
+compilers are part of DETCHEM. 
+
+Reaction mechanisms are not part of the software. Published reaction  
+mechanisms can be downloaded from www.detchem.com/mechanisms for free. 
+
+
+************************************************************************
+****                       DETCHEM SURFPROBE                        ****
+****    Vinod M Janardhanan, Steffen Tischer & Olaf Deutschmann     ****
+****                 VERSION 2.10.217 ** 2025-12-04                 ****
+************************************************************************
+
+ Initial Values
+ Time of integration (s) :    0.0000000000000000     
+ Temperature (K)         :    626.18449999999996     
+ Pressure (Pa)           :    100000.00000000000     
+ Gas Species     Mass fraction       Mole fraction     concentration (mol/m**3) 
+ O2              0.00000000          0.00000000          0.00000000
+ CO              0.00249561          0.00249631          0.04794714
+ CO2             0.00000000          0.00000000          0.00000000
+ H2              0.00000000          0.00000000          0.00000000
+ H2O             0.00000000          0.00000000          0.00000000
+ NO              0.00260375          0.00243126          0.04669756
+ CH4             0.00000000          0.00000000          0.00000000
+ NO2             0.00000525          0.00000320          0.00006140
+ N2O             0.00000000          0.00000000          0.00000000
+ NH3             0.00000000          0.00000000          0.00000000
+ N2              0.99489539          0.99506923         19.11246927
+ Initial Coverage 
+ Pd(s)      :     1.0000000000000000     
+ O(s)       :     0.0000000000000000     
+ H(s)       :     0.0000000000000000     
+ H2O(s)     :     0.0000000000000000     
+ CO(s)      :     0.0000000000000000     
+ CO2(s)     :     0.0000000000000000     
+ OH(s)      :     0.0000000000000000     
+ C(s)       :     0.0000000000000000     
+ CH4(s)     :     0.0000000000000000     
+ CH(s)      :     0.0000000000000000     
+ CH2(s)     :     0.0000000000000000     
+ CH3(s)     :     0.0000000000000000     
+ H3CO(s)    :     0.0000000000000000     
+ H2(s)      :     0.0000000000000000     
+ O2(s)      :     0.0000000000000000     
+ COOH(s)    :     0.0000000000000000     
+ N(s)       :     0.0000000000000000     
+ NO(s)      :     0.0000000000000000     
+ NO2(s)     :     0.0000000000000000     
+ N2O(s)     :     0.0000000000000000     
+ NH3(s)     :     0.0000000000000000     
+ NH(s)      :     0.0000000000000000     
+ NH2(s)     :     0.0000000000000000     
+ N2(s)      :     0.0000000000000000     
+
+************************************************************************
+****                             LIMEX                              ****
+**** (C) Konrad-Zuse-Zentrum fuer Informationstechnik Berlin (ZIB)  ****
+****                  version 4.2A1 of 2000/03/17                   ****
+************************************************************************
+
+ Coverage after    100.00000000000000      s:
+ Pd(s)     :     4.9409392977154659E-002
+ O(s)      :     2.5806873645253429E-004
+ H(s)      :     0.0000000000000000     
+ H2O(s)    :     0.0000000000000000     
+ CO(s)     :    0.92903803811987273     
+ CO2(s)    :     2.1003831517689474E-008
+ OH(s)     :     0.0000000000000000     
+ C(s)      :     0.0000000000000000     
+ CH4(s)    :     0.0000000000000000     
+ CH(s)     :     0.0000000000000000     
+ CH2(s)    :     0.0000000000000000     
+ CH3(s)    :     0.0000000000000000     
+ H3CO(s)   :     0.0000000000000000     
+ H2(s)     :     0.0000000000000000     
+ O2(s)     :     0.0000000000000000     
+ COOH(s)   :     0.0000000000000000     
+ N(s)      :     1.5937514434245159E-003
+ NO(s)     :     1.9700412869950071E-002
+ NO2(s)    :     3.1302399914237981E-007
+ N2O(s)    :     1.4738298489085319E-011
+ NH3(s)    :     0.0000000000000000     
+ NH(s)     :     0.0000000000000000     
+ NH2(s)    :     0.0000000000000000     
+ N2(s)     :     2.0287036847436493E-009
+ Fluxes at surface:    mole/(m**2 s)           kg/(m**2 s)
+ O2                     0.35710186E-15          0.11426831E-16
+ CO                    -0.12035970E-01         -0.33713234E-03
+ CO2                    0.12035970E-01          0.52970064E-03
+ H2                     0.00000000E+00          0.00000000E+00
+ H2O                    0.00000000E+00          0.00000000E+00
+ NO                    -0.10996938E-01         -0.32997522E-03
+ CH4                    0.00000000E+00          0.00000000E+00
+ NO2                   -0.25210046E-02         -0.11598008E-03
+ N2O                    0.40029768E-02          0.17618222E-03
+ NH3                    0.00000000E+00          0.00000000E+00
+ N2                     0.27559944E-02          0.77204772E-04
+
+ Net surface mass flux :   -1.1083527758776190E-015   kg/(m**2 s)
+
+ d(Coverage)/dt after    100.00000000000000      s:
+ Pd(s)                 -0.88343024E-10
+ O(s)                  -0.11151550E-13
+ H(s)                   0.00000000E+00
+ H2O(s)                 0.00000000E+00
+ CO(s)                  0.40725067E-10
+ CO2(s)                 0.12922165E-13
+ OH(s)                  0.00000000E+00
+ C(s)                   0.00000000E+00
+ CH4(s)                 0.00000000E+00
+ CH(s)                  0.00000000E+00
+ CH2(s)                 0.00000000E+00
+ CH3(s)                 0.00000000E+00
+ H3CO(s)                0.00000000E+00
+ H2(s)                  0.00000000E+00
+ O2(s)                  0.00000000E+00
+ COOH(s)                0.00000000E+00
+ N(s)                   0.12969285E-13
+ NO(s)                  0.49114670E-10
+ NO2(s)                 0.29783449E-14
+ N2O(s)                 0.17419551E-14
+ NH3(s)                 0.00000000E+00
+ NH(s)                  0.00000000E+00
+ NH2(s)                 0.00000000E+00
+ N2(s)                  0.31644160E-12
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+

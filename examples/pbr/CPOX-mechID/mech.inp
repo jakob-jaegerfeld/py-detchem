@@ -1,0 +1,13 @@
+<MECHANISM>
+  <PARAMETERS>
+  </PARAMETERS>
+  <SURFACE name="RH">
+    file="sm_Rh_CPO_CH4"
+  </SURFACE>
+
+    <SURFACE name="Pt">
+   file="sm_CH4_O2_Pt_1996"
+  </SURFACE>
+
+</MECHANISM>
+

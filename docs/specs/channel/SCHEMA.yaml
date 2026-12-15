@@ -1,0 +1,579 @@
+# DETCHEMCHANNEL schema — reconciled from INPUT.md / OUTPUT.md / EXAMPLE.md
+# and examples/channel/** (+ examples/INDEX.md).
+# Truth order on conflict: example > manual (see notes).
+#
+# Conventions (shared with equil/batch SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer example spellings; manual aliases listed under aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: channel
+application_file: channel.inp
+root_tag: CHANNEL
+
+# ---------------------------------------------------------------------------
+# Preamble (before <CHANNEL>) — seen in examples / EXAMPLE.md; not tabulated
+# in channel INPUT.md (shared SPECIES / MECHANISM / SURFACE-MODEL docs).
+# ---------------------------------------------------------------------------
+preamble:
+  include:
+    form: "{include <file>}"
+    coverage: example_only
+    seen_in:
+      - examples/channel/NO-O2-g
+      - examples/channel/NO-O2-sg
+      - examples/channel/NO-O2-sg-planar
+      - examples/channel/NO-O2-2sections
+      - docs/specs/channel/EXAMPLE.md
+  SPECIES:
+    coverage: example_only
+    seen_in: [examples/channel/A-B-generic]
+    notes: "Inline in A-B-generic; other cases use {include}."
+  MECHANISM:
+    coverage: example_only
+    seen_in: [examples/channel/A-B-generic]
+  SURFACE-MODEL:
+    coverage: example_only
+    seen_in:
+      - examples/channel/A-B-generic
+      - examples/channel/NO-O2-sg
+      - examples/channel/NO-O2-sg-planar
+      - examples/channel/NO-O2-2sections
+      - docs/specs/channel/EXAMPLE.md
+    keys:
+      CHEMSURF:
+        hini: { type: float, coverage: example_only }
+        time: { type: float, coverage: example_only }
+      Fcatgeo:
+        type: float
+        coverage: example_only
+        notes: >
+          Working examples use member form Fcatgeo=<float>.
+          EXAMPLE.md uses tagged form <Fcatgeo> Pt 1 </Fcatgeo>; prefer member form.
+      MIXED_DIFF:
+        coverage: example_only
+        seen_in: [examples/channel/NO-O2-sg]
+        keys:
+          ZONE:
+            ngrid: { type: int, coverage: example_only }
+            aspect: { type: float, coverage: example_only }
+            thickness: { type: float, coverage: example_only }
+          porosity: { type: float, coverage: example_only }
+          tau: { type: float, coverage: example_only }
+          diameter: { type: float, coverage: example_only }
+          SOLVER:
+            time: { type: float, coverage: example_only }
+            hini: { type: float, coverage: example_only }
+            rtol: { type: float, coverage: example_only }
+            atol: { type: float, coverage: example_only }
+      eff_model:
+        type: string
+        coverage: example_only
+        seen_in: [examples/channel/NO-O2-sg]
+
+# ---------------------------------------------------------------------------
+# <CHANNEL> and children (from INPUT.md + examples)
+# Child order: BASICS, SECTION, SOLVER, TOLERANCE, OUTPUT, INLET, TPROFILE
+# ---------------------------------------------------------------------------
+input:
+  CHANNEL:
+    Version:
+      type: string
+      required: false
+      default: null
+      aliases: []
+      coverage: both
+      notes: "Attribute on <CHANNEL>; not evaluated per manual."
+    name:
+      type: string
+      required: false
+      default: null
+      aliases: []
+      coverage: manual_only
+      notes: "Required only for multi-channel DETCHEMMONOLITH setups."
+
+  BASICS:
+    required_first_child: true
+    keys:
+      title:
+        type: string
+        required: false
+        default: DETCHEM-CHANNEL
+        aliases: []
+        coverage: both
+      planar:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+        seen_in: [examples/channel/NO-O2-sg-planar]
+      ngrid:
+        type: int
+        required: null
+        default: null
+        aliases: []
+        coverage: both
+      zmin:
+        type: float
+        required: false
+        default: 0
+        aliases: []
+        unit: m
+        coverage: manual_only
+      zmax:
+        type: float
+        required: null
+        default: null
+        aliases: [length]
+        unit: m
+        coverage: both
+      rmin:
+        type: float
+        required: false
+        default: 0
+        aliases: ["inner radius"]
+        unit: m
+        coverage: both
+        seen_in: [examples/channel/NO-O2-sg-planar]
+      rmax:
+        type: float
+        required: null
+        default: null
+        aliases: [radius]
+        unit: m
+        coverage: both
+      diameter:
+        type: float
+        required: null
+        default: null
+        aliases: []
+        unit: m
+        coverage: manual_only
+
+  SECTION:
+    max_count: 5
+    keys:
+      to:
+        type: float
+        required: false
+        default: zmax
+        aliases: []
+        unit: m
+        coverage: both
+        seen_in:
+          - examples/channel/NO-O2-sg-planar
+          - examples/channel/NO-O2-2sections
+      gaschem:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      washcoat:
+        type: null
+        required: false
+        default: null
+        aliases: []
+        coverage: manual_only
+        notes: >
+          Manual: washcoat is not activated by SURFACE-MODEL inclusion alone;
+          use this SECTION member. No example sets SECTION washcoat=;
+          NO-O2-sg supplies MIXED_DIFF under SURFACE-MODEL only.
+
+    WALL:
+      keys:
+        boundary:
+          type: bool
+          required: false
+          default: true
+          aliases: []
+          coverage: manual_only
+          notes: "Documented for WALL/INWALL; examples set boundary only on INWALL."
+        surfchem:
+          type: bool
+          required: false
+          default: false
+          aliases: []
+          coverage: both
+        adiabatic:
+          type: bool
+          required: false
+          default: false
+          aliases: []
+          coverage: manual_only
+        Fcatgeo:
+          type: float
+          required: false
+          default: 1
+          aliases: []
+          coverage: both
+          seen_in: [examples/channel/NO-O2-2sections]
+          notes: "Multiplies with SURFACE-MODEL Fcatgeo when both set."
+        mechanism:
+          type: string
+          required: false
+          default: "first surface mechanism in <MECHANISM>"
+          aliases: []
+          coverage: both
+          seen_in:
+            - examples/channel/NO-O2-sg
+            - examples/channel/NO-O2-2sections
+            - docs/specs/channel/EXAMPLE.md
+
+    INWALL:
+      default: none
+      notes: "For annular channels; default none."
+      keys:
+        boundary:
+          type: bool
+          required: false
+          default: true
+          aliases: []
+          coverage: both
+          seen_in: [examples/channel/NO-O2-sg-planar]
+        surfchem:
+          type: bool
+          required: false
+          default: false
+          aliases: []
+          coverage: both
+          seen_in: [examples/channel/NO-O2-sg-planar]
+        adiabatic:
+          type: bool
+          required: false
+          default: false
+          aliases: []
+          coverage: manual_only
+        Fcatgeo:
+          type: float
+          required: false
+          default: 1
+          aliases: []
+          coverage: manual_only
+        mechanism:
+          type: string
+          required: false
+          default: "first surface mechanism in <MECHANISM>"
+          aliases: []
+          coverage: manual_only
+
+  SOLVER:
+    keys:
+      hini:
+        type: float
+        required: false
+        default: 1.0e-10
+        aliases: []
+        unit: m
+        coverage: both
+      hmin:
+        type: float
+        required: false
+        default: 1.0e-20
+        aliases: []
+        unit: m
+        coverage: manual_only
+      hmax:
+        type: float
+        required: false
+        default: zmax
+        aliases: []
+        unit: m
+        coverage: both
+      chemmax:
+        type: int
+        required: false
+        default: unlimited
+        aliases: []
+        coverage: manual_only
+      "p relax":
+        type: float
+        required: false
+        default: 1.0e-10
+        aliases: []
+        unit: m
+        coverage: manual_only
+      bulk:
+        type: string
+        required: false
+        default: null
+        aliases: []
+        coverage: manual_only
+        notes: "Diluent species with no transport equation; mass fraction balances to unity."
+
+  TOLERANCE:
+    required: false
+    coverage: manual_only
+    nested_tags:
+      MDOT: { quantity: mass flux, unit: "kg/s" }
+      PDOT: { quantity: momentum flux, unit: "kg·m/s²" }
+      HDOT: { quantity: enthalpy flux, unit: "J/s" }
+      RADIUS: { quantity: radial grid, unit: m }
+      TEMPERATURE: { quantity: temperature, unit: K }
+    keys:
+      atol:
+        type: float
+        required: null
+        default: null
+        aliases: []
+        coverage: manual_only
+      rtol:
+        type: float
+        required: null
+        default: null
+        aliases: []
+        coverage: manual_only
+
+  OUTPUT:
+    keys:
+      outg:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      outs:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      outflux:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      Sherwood:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: manual_only
+        notes: "When outflux enabled, adds mass-transfer / Sherwood columns to outflux file."
+      summary:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      file:
+        type: int
+        required: false
+        default: 1
+        aliases: []
+        coverage: both
+        notes: "Three-digit filename extension (e.g. 1 → 001)."
+      copy:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      minstep:
+        type: float
+        required: false
+        default: null
+        aliases: []
+        unit: m
+        coverage: manual_only
+      monitor:
+        type: int
+        required: false
+        default: 0
+        aliases: []
+        coverage: both
+        notes: "0=none, 1=integration progress, 2=extended screen output."
+      molefrac:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: both
+      paraviewOut:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: manual_only
+        notes: "In outg files, rename z→x and r→y for ParaView."
+
+  INLET:
+    keys:
+      T0:
+        type: float
+        required: null
+        default: null
+        aliases: [temperature]
+        unit: K
+        coverage: both
+      u0:
+        type: float
+        required: null
+        default: null
+        aliases: [velocity]
+        unit: m/s
+        coverage: both
+        notes: "Physical inlet velocity at T0 and p."
+      p:
+        type: float
+        required: false
+        default: 101325
+        aliases: [pressure]
+        unit: Pa
+        coverage: both
+    MOLEFRAC:
+      type: species_fraction_block
+      allows_balance: "*"
+      coverage: both
+      seen_in:
+        - examples/channel/A-B-generic
+        - docs/specs/channel/EXAMPLE.md
+    MASSFRAC:
+      type: species_fraction_block
+      allows_balance: "*"
+      coverage: both
+      seen_in:
+        - examples/channel/NO-O2-g
+        - examples/channel/NO-O2-sg
+        - examples/channel/NO-O2-sg-planar
+        - examples/channel/NO-O2-2sections
+
+  TPROFILE:
+    keys:
+      "ignite at":
+        type: float
+        required: false
+        default: 0
+        aliases: []
+        unit: K
+        coverage: manual_only
+      "ignore below":
+        type: float
+        required: false
+        default: 0
+        aliases: []
+        unit: K
+        coverage: manual_only
+      adiabatic:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        coverage: manual_only
+        notes: "With adiabatic, no profile required (avoid with DETCHEMMONOLITH)."
+    DISCRETE:
+      type: profile_pairs
+      pair: [z, T]
+      units: [m, K]
+      coverage: both
+      notes: "Piecewise constant; one pair = uniform wall T."
+    LINEAR:
+      type: profile_pairs
+      pair: [z, T]
+      units: [m, K]
+      min_pairs: 2
+      coverage: manual_only
+      notes: "Piecewise linear."
+    ISOTHERM:
+      type: temperature_list
+      unit: K
+      coverage: manual_only
+      notes: "One T per line; multiple channel runs; OUTPUT file number increments per run."
+
+# ---------------------------------------------------------------------------
+# Output files (OUTPUT.md); filenames prefer examples where manual is vague.
+# ---------------------------------------------------------------------------
+output:
+  files:
+    - name: outgNNN.plt
+      pattern: "outg{file:03d}.plt"
+      enabled_by: outg
+      example: outg001.plt
+      coverage: both
+
+    - name: outsNNN.plt
+      pattern: "outs{file:03d}.plt"
+      enabled_by: outs
+      example: outs001.plt
+      coverage: both
+
+    - name: outfluxNNN.plt
+      pattern: "outflux{file:03d}.plt"
+      enabled_by: outflux
+      example: outflux001.plt
+      coverage: both
+      notes: >
+        OUTPUT.md labels this only as "outflux file".
+        Examples write outflux001.plt — prefer example naming.
+
+    - name: summary_out.dat
+      pattern: summary_out.dat
+      enabled_by: summary
+      example: summary_out.dat
+      notes: "Fixed name; not numbered like .plt copies."
+      coverage: both
+
+    - name: channelNNN.inp
+      pattern: "channel{file:03d}.inp"
+      enabled_by: copy
+      example: channel001.inp
+      coverage: both
+
+    - name: rates.txt
+      pattern: rates.txt
+      enabled_by: null
+      example: rates.txt
+      coverage: both
+      notes: >
+        Undocumented binary artifact (OUTPUT.md). No <OUTPUT> member controls it.
+        May appear when running current DETCHEMCHANNEL binary.
+
+  layout_options:
+    - key: title
+      source: BASICS
+      notes: "Used in TECPLOT gas-phase plots."
+    - key: molefrac
+      notes: "Write mole fractions instead of mass fractions."
+    - key: paraviewOut
+      notes: "Rename coordinates z→x, r→y in outg files."
+    - key: Sherwood
+      notes: "Extra outflux columns when outflux enabled."
+    - key: minstep
+      notes: "Minimum integration step [m] for writing output."
+    - key: ISOTHERM
+      notes: "Each isothermal run increments output file number."
+
+  screen:
+    monitor:
+      0: No monitoring.
+      1: Monitor integration progress.
+      2: Extended screen output (e.g. on failed runs).
+
+# ---------------------------------------------------------------------------
+# Conflicts / corpus gaps
+# ---------------------------------------------------------------------------
+notes:
+  - >
+    Prefer examples over manual on conflict.
+    outflux filename: manual says "outflux file"; examples use outfluxNNN.plt.
+  - >
+    SURFACE-MODEL Fcatgeo: EXAMPLE.md uses <Fcatgeo>…</Fcatgeo>;
+    working examples use Fcatgeo=<float> — prefer member form.
+  - >
+    SECTION washcoat member is manual_only; washcoat geometry in NO-O2-sg is
+    via SURFACE-MODEL MIXED_DIFF without SECTION washcoat=.
+  - >
+    Coverage gaps (INDEX.md): LINEAR/ISOTHERM TPROFILE, TOLERANCE, Sherwood,
+    paraviewOut, adiabatic wall, bulk solver species, SECTION washcoat,
+    random_pore (shared surface-model; not in channel INPUT.md tables).
+  - >
+    required: null means the manual table left required as "—" (unspecified).
+  - >
+    Bool defaults "no"/"yes" from the manual are recorded as false/true.
+  - >
+    Alias keys (length, radius, inner radius, temperature, velocity, pressure)
+    are not used as primary keys in examples; listed under aliases only.

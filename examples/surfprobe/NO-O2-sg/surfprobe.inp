@@ -1,0 +1,27 @@
+{include species.inp}
+{include mech.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    time=100
+    analytical=no
+    write_file=yes
+  </CHEMSURF>
+  
+  Fcatgeo = 1
+
+</SURFACE-MODEL>
+
+<SURFPROBE>
+  T/K    = 1200
+  p/Pa    = 1.0d05
+
+  <GASPHASE>
+    <MOLEFRAC>
+      NO2  0.1
+      N2    0.9
+    </MOLEFRAC>
+  </GASPHASE>
+
+</SURFPROBE>
+      

@@ -1,0 +1,87 @@
+
+<SPECIES>
+   <GASPHASE>
+     A
+     B
+   </GASPHASE>
+
+   <SURFACE mol/cm2=  1e-4>
+     PT(s)   
+     <INITIAL>
+       PT(s)      *
+     </INITIAL>
+   </SURFACE>
+</SPECIES>
+
+
+<MECHANISM>
+  <SURFACE name="Pt">
+    <GLOBAL>
+      A + PT(s) > B + PT(s)
+      <ARRHENIUS>
+         A/SIunits = 1e-5
+      </ARRHENIUS>
+    </GLOBAL>
+  </SURFACE>
+</MECHANISM>
+
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    hini=1.d-10
+    time=1.d-10
+  </CHEMSURF>
+
+  Fcatgeo=1
+
+</SURFACE-MODEL>
+
+
+
+ <CHANNEL Version=2.0>
+ <BASICS>
+   title="EXAMPLE A-B"
+   ngrid=15
+   zmax=1   
+   rmax=0.01   
+ </BASICS>
+
+ <SECTION>
+   gaschem=n
+   <WALL>
+     surfchem=y
+   </WALL>
+ </SECTION>
+
+
+ <SOLVER>
+   hini=1.d-10
+   hmax=0.01
+ </SOLVER>
+
+ <OUTPUT>
+   outg=y
+   outs=y
+   outflux=y
+   summary=y
+   file=1  
+   monitor=1
+   molefrac=y
+ </OUTPUT>
+
+ <INLET>
+   T0=300   
+   u0=1 
+   p=1.00e5
+   <MOLEFRAC>
+     A  *
+   </MOLEFRAC>
+ </INLET>
+
+ <TPROFILE>
+   <DISCRETE> 
+     0.000    300
+   </DISCRETE> 
+ </TPROFILE>
+
+ </CHANNEL>

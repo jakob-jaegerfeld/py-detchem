@@ -1,0 +1,21 @@
+ <SPECIES>
+   <GASPHASE>
+     NO      
+     O2      
+     NO2     
+     O       
+     N2      
+   </GASPHASE>
+
+   <SURFACE mol/cm2=  2.72E-09>
+     PT(s)   
+     O(s)    
+     NO2(s)  
+     NO(s)   
+     <INITIAL>
+       PT(s)      0.91
+       O(s)       0.01
+       NO(s)      0.08
+     </INITIAL>
+   </SURFACE>
+ </SPECIES>

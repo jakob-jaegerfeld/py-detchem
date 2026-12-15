@@ -1,0 +1,393 @@
+
+************************************************************************
+****                            DETCHEM                             ****
+****   O. Deutschmann, S. Tischer, S. Kleditzsch, V. Janardhanan,   ****
+****        C. Correa, D. Chatterjee, N. Mladenov, H.D. Minh        ****
+****                H. Karadeniz, M. Hettel, V.Menon                ****
+************************************************************************
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+
+
+The software is distributed by the STZ 240 Reaktive Str�mungen,  
+Heidelberg, within the Steinbeis-Stiftung. For further information read  
+the manual, which can be downloaded from www.detchem.com, or contact  
+the authors at mail@detchem.com. 
+
+No guarantee of faultless performance of the software is given. 
+
+Neither the DAE solvers, mathematical libraries nor the necessary  
+compilers are part of DETCHEM. 
+
+Reaction mechanisms are not part of the software. Published reaction  
+mechanisms can be downloaded from www.detchem.com/mechanisms for free. 
+
+
+************************************************************************
+****                         DETCHEM EQUIL                          ****
+****                           S. Tischer                           ****
+************************************************************************
+ species:
+ H2O       H   2 O   1 
+ N2        N   2 
+ H2O(L)    H   2 O   1 
+ initial conditions:
+ p =   10000.000000000000       Pa
+ V =   1.0000000000000002E-003  m^3
+ Vg=   9.2898257607435062E-004  m^3
+ Vc=   7.1017423925649604E-005  m^3
+ T =   283.14999999999998       K
+ S =   261.25469933763986       J/K
+ H =  -1131230.8548709364       J
+ G =  -1205205.1229883891       J
+gas-phase:
+ species          moles      mole frac
+H2O        0.000000E+00   0.000000E+00
+N2         3.945999E-03   1.000000E+00
+condensed phase:
+H2O(L)     3.942053E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   11222.577378251775       Pa
+ V =   1.0000000000000000E-003  m^3
+ Vg=   9.2899126794151099E-004  m^3
+ Vc=   7.1008732058489018E-005  m^3
+ T =   283.14999999999998       K
+ S =   261.33076608285864       J/K
+ H =  -1131209.3166589460       J
+ G =  -1205205.1230753073       J
+gas-phase:
+ species          moles      mole frac
+H2O        4.824703E-04   1.089474E-01
+N2         3.945999E-03   8.910526E-01
+condensed phase:
+H2O(L)     3.941570E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   12327.503502336924       Pa
+ V =   1.0000000000000005E-003  m^3
+ Vg=   9.3125458155194848E-004  m^3
+ Vc=   6.8745418448051728E-005  m^3
+ T =   293.14999999999998       K
+ S =   263.09869337260415       J/K
+ H =  -1092372.3590023352       J
+ G =  -1169499.7409645142       J
+gas-phase:
+ species          moles      mole frac
+H2O        8.893382E-04   1.888197E-01
+N2         3.820648E-03   8.111803E-01
+condensed phase:
+H2O(L)     3.815938E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   14222.753778572564       Pa
+ V =   1.0000000000000002E-003  m^3
+ Vg=   9.3338379983721044E-004  m^3
+ Vc=   6.6616200162789623E-005  m^3
+ T =   303.14999999999998       K
+ S =   264.44724578171235       J/K
+ H =  -1055921.0519259158       J
+ G =  -1136088.2344846418       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.563851E-03   2.969225E-01
+N2         3.703016E-03   7.030775E-01
+condensed phase:
+H2O(L)     3.697749E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   17336.426159499086       Pa
+ V =   1.0000000000000005E-003  m^3
+ Vg=   9.3539371004228709E-004  m^3
+ Vc=   6.4606289957712976E-005  m^3
+ T =   313.14999999999998       K
+ S =   265.46257833897590       J/K
+ H =  -1021632.2393793252       J
+ G =  -1104761.8457861755       J
+gas-phase:
+ species          moles      mole frac
+H2O        2.635862E-03   4.232091E-01
+N2         3.592410E-03   5.767909E-01
+condensed phase:
+H2O(L)     3.586182E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   22256.891631846007       Pa
+ V =   9.9999999999999937E-004  m^3
+ Vg=   9.3729839200164982E-004  m^3
+ Vc=   6.2701607998350229E-005  m^3
+ T =   323.14999999999998       K
+ S =   266.22118767242756       J/K
+ H =  -989306.94540710677       J
+ G =  -1075336.3222034518       J
+gas-phase:
+ species          moles      mole frac
+H2O        4.276113E-03   5.507379E-01
+N2         3.488221E-03   4.492621E-01
+condensed phase:
+H2O(L)     3.480457E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   29764.241148292014       Pa
+ V =   1.0000000000000002E-003  m^3
+ Vg=   9.3911151075461911E-004  m^3
+ Vc=   6.0888489245381157E-005  m^3
+ T =   333.14999999999998       K
+ S =   266.79231982539710       J/K
+ H =  -958766.56302746932       J
+ G =  -1047648.4243773003       J
+gas-phase:
+ species          moles      mole frac
+H2O        6.701186E-03   6.640696E-01
+N2         3.389905E-03   3.359304E-01
+condensed phase:
+H2O(L)     3.379813E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   40859.469975150867       Pa
+ V =   1.0000000000000000E-003  m^3
+ Vg=   9.4084654827115966E-004  m^3
+ Vc=   5.9153451728840539E-005  m^3
+ T =   343.14999999999998       K
+ S =   267.23965599726046       J/K
+ H =  -929849.72704837483       J
+ G =  -1021553.0150038347       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.017693E-02   7.553064E-01
+N2         3.296978E-03   2.446936E-01
+condensed phase:
+H2O(L)     3.283505E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   56789.185143060567       Pa
+ V =   9.9999999999999959E-004  m^3
+ Vg=   9.4251697322138555E-004  m^3
+ Vc=   5.7483026778614684E-005  m^3
+ T =   353.14999999999998       K
+ S =   267.62239372579296       J/K
+ H =  -902409.77052842174       J
+ G =  -996920.61887268547       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.501994E-02   8.239607E-01
+N2         3.209011E-03   1.760393E-01
+condensed phase:
+H2O(L)     3.190782E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   79063.783092407451       Pa
+ V =   1.0000000000000000E-003  m^3
+ Vg=   9.4413634894818105E-004  m^3
+ Vc=   5.5863651051819149E-005  m^3
+ T =   363.14999999999998       K
+ S =   267.99583290487686       J/K
+ H =  -876312.68101806077       J
+ G =  -973635.36773746682       J
+gas-phase:
+ species          moles      mole frac
+H2O        2.159687E-02   8.735720E-01
+N2         3.125616E-03   1.264280E-01
+condensed phase:
+H2O(L)     3.100894E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   109467.38001046659       Pa
+ V =   9.9999999999999980E-004  m^3
+ Vg=   9.4571838168352345E-004  m^3
+ Vc=   5.4281618316476596E-005  m^3
+ T =   373.14999999999998       K
+ S =   268.41157093981286       J/K
+ H =  -851435.48350092361       J
+ G =  -951593.26119711483       J
+gas-phase:
+ species          moles      mole frac
+H2O        3.032147E-02   9.087014E-01
+N2         3.046446E-03   9.129865E-02
+condensed phase:
+H2O(L)     3.013078E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   150058.24023186034       Pa
+ V =   9.9999999999999915E-004  m^3
+ Vg=   9.4727691315310894E-004  m^3
+ Vc=   5.2723086846891078E-005  m^3
+ T =   383.14999999999998       K
+ S =   268.91740604083253       J/K
+ H =  -827664.98433572182       J
+ G =  -930700.68846026680       J
+gas-phase:
+ species          moles      mole frac
+H2O        4.164926E-02   9.334120E-01
+N2         2.971187E-03   6.658801E-02
+condensed phase:
+H2O(L)     2.926566E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   203158.98264294263       Pa
+ V =   9.9999999999999872E-004  m^3
+ Vg=   9.4882586367579878E-004  m^3
+ Vc=   5.1174136324201434E-005  m^3
+ T =   393.14999999999998       K
+ S =   269.55704033639353       J/K
+ H =  -804896.81616247038       J
+ G =  -910873.16657072352       J
+gas-phase:
+ species          moles      mole frac
+H2O        5.607032E-02   9.508299E-01
+N2         2.899557E-03   4.917013E-02
+condensed phase:
+H2O(L)     2.840587E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   271336.39495074016       Pa
+ V =   1.0000000000000005E-003  m^3
+ Vg=   9.5037913341572888E-004  m^3
+ Vc=   4.9620866584271304E-005  m^3
+ T =   403.14999999999998       K
+ S =   270.36966452128058       J/K
+ H =  -783034.72884515417       J
+ G =  -892034.25909690838       J
+gas-phase:
+ species          moles      mole frac
+H2O        7.410021E-02   9.631971E-01
+N2         2.831299E-03   3.680285E-02
+condensed phase:
+H2O(L)     2.754367E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   357371.20101397508       Pa
+ V =   9.9999999999999959E-004  m^3
+ Vg=   9.5195047042510709E-004  m^3
+ Vc=   4.8049529574893168E-005  m^3
+ T =   413.14999999999998       K
+ S =   271.38949337604123       J/K
+ H =  -761990.07677088864       J
+ G =  -874114.64595920010       J
+gas-phase:
+ species          moles      mole frac
+H2O        9.626959E-02   9.720689E-01
+N2         2.766181E-03   2.793113E-02
+condensed phase:
+H2O(L)     2.667145E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   464218.56833334593       Pa
+ V =   1.0000000000000013E-003  m^3
+ Vg=   9.5355331446757632E-004  m^3
+ Vc=   4.6446685532423961E-005  m^3
+ T =   423.14999999999998       K
+ S =   272.64530748584042       J/K
+ H =  -741681.45851960033       J
+ G =  -857051.32038223371       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.231129E-01   9.785085E-01
+N2         2.703991E-03   2.149147E-02
+condensed phase:
+H2O(L)     2.578174E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   594960.48576328962       Pa
+ V =   9.9999999999999915E-004  m^3
+ Vg=   9.5520062536537083E-004  m^3
+ Vc=   4.4799374634629169E-005  m^3
+ T =   433.14999999999998       K
+ S =   274.16004188697917       J/K
+ H =  -722034.47107147542       J
+ G =  -840786.89321482042       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.551567E-01   9.832413E-01
+N2         2.644536E-03   1.675865E-02
+condensed phase:
+H2O(L)     2.486735E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   752751.37359557976       Pa
+ V =   1.0000000000000013E-003  m^3
+ Vg=   9.5690470386192703E-004  m^3
+ Vc=   4.3095296138072933E-005  m^3
+ T =   443.14999999999998       K
+ S =   275.95044823944886       J/K
+ H =  -702981.54714932921       J
+ G =  -825268.98828664096       J
+gas-phase:
+ species          moles      mole frac
+H2O        1.929073E-01   9.867636E-01
+N2         2.587639E-03   1.323635E-02
+condensed phase:
+H2O(L)     2.392144E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   940758.40960801754       Pa
+ V =   1.0000000000000002E-003  m^3
+ Vg=   9.5867701186737363E-004  m^3
+ Vc=   4.1322988132626628E-005  m^3
+ T =   453.14999999999998       K
+ S =   278.02684438422665       J/K
+ H =  -684461.85071113473       J
+ G =  -810449.71524384699       J
+gas-phase:
+ species          moles      mole frac
+H2O        2.368394E-01   9.894176E-01
+N2         2.533139E-03   1.058241E-02
+condensed phase:
+H2O(L)     2.293767E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   1162098.0754998697       Pa
+ V =   1.0000000000000009E-003  m^3
+ Vg=   9.6052799760487824E-004  m^3
+ Vc=   3.9472002395121825E-005  m^3
+ T =   463.14999999999998       K
+ S =   280.39295447857046       J/K
+ H =  -666421.21169394371       J
+ G =  -796285.20856069366       J
+gas-phase:
+ species          moles      mole frac
+H2O        2.873850E-01   9.914413E-01
+N2         2.480888E-03   8.558743E-03
+condensed phase:
+H2O(L)     2.191022E+00   1.000000E+00
+ hypothetical reactions:
+           1  H2O(L)   >            1  H2O     
+ Thermodynamic equilibrium:
+ p =   1419770.3653517689       Pa
+ V =   1.0000000000000007E-003  m^3
+ Vg=   9.6246692974479866E-004  m^3
+ Vc=   3.7533070255201357E-005  m^3
+ T =   473.14999999999998       K
+ S =   283.04583472460263       J/K
+ H =  -648812.08656652411       J
+ G =  -782735.22326646978       J
+gas-phase:
+ species          moles      mole frac
+H2O        3.449222E-01   9.930021E-01
+N2         2.430748E-03   6.997919E-03
+condensed phase:
+H2O(L)     2.083395E+00   1.000000E+00
+
+ DETCHEM -- copyright by O. Deutschmann
+ For further information visit www.detchem.com
+

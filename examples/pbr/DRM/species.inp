@@ -1,0 +1,31 @@
+ <SPECIES>
+  <PARAMETERS>
+  </PARAMETERS>
+  <GASPHASE>
+    CH4      O2       H2       H2O      CO       CO2
+  </GASPHASE>
+   <SURFACE mol/cm2=  2.66E-09>
+     _Ni    
+     H2O_Ni   
+     H_Ni   
+     COOH_Ni   
+     OH_Ni   
+     CO_Ni    
+     C_Ni   
+     CH3_Ni   
+     CH2_Ni   
+     CH_Ni   
+     CH4_Ni   
+     O_Ni   
+     CO2_Ni   
+     CHO_Ni   
+     HCO_Ni   
+     <INITIAL>
+         _Ni       *    
+       O_Ni        0.00
+       H2O_Ni      0.00
+       H_Ni        0.00
+     </INITIAL>
+   </SURFACE>
+</SPECIES>
+

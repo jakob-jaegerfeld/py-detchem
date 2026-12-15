@@ -1,0 +1,21 @@
+<EQUIL>
+  <SPECIES>
+    H2  O2  OH  H2O H O H2O2 CH4 CO2 CO N2
+  </SPECIES>
+  <CONDENSED>         # optional list of species in a condensed phase
+    C  2260           # species name and its density in kg/m3
+  </CONDENSED>
+
+  T=1000              # temperature in K
+  const p T           # constraints: constant pressure & temperature
+
+  <MOLEFRAC>          # initial composition
+    CH4 0.15	
+    O2  0.15
+    N2  *
+  </MOLEFRAC>
+
+  atol=1.d-20         # absolute tolerances
+  rtol=1.d-6          # relative tolerances
+  Ttol=0.1            # temperature tolerance
+</EQUIL>

@@ -1,0 +1,74 @@
+{include species.inp}
+{include mech.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    hini=1.d-40
+    rTol=1.d-7
+    aTol=1.d-22
+    time=1.
+  </CHEMSURF>
+</SURFACE-MODEL>
+
+<PBR>
+  <GEOMETRY>
+	reactor = cylindrical
+	radius = 0.02                            # 0.04m diameter
+	<SECTION>
+	    length = 7
+	    wall_temp = 504.35                    
+	    particle_geometry = cylindrical
+        particle_diameter = 0.0054
+        particle_length = 0.0052
+        porosity = 0.285
+        particle_therm_conductivity = 2      # NOTE: Uncertainty - not given in paper (also, not used?)
+        area_to_volume_ratio = 400             # NOTE: Uncertainty - not given in paper (also, not used?)
+        gas_chem = n
+        surf_chem = y
+	</SECTION>
+	<WALL>
+	    wall_thickness = 0.004                # NOTE: Uncertainty - not given in paper
+	    thermal_conductivity_wall = 45            # NOTE: Uncertainty - not given in paper
+	    heat_trans_coeff_outside = 0
+        overall_heat_trans_coeff = 118.44
+	</WALL>
+  </GEOMETRY>
+  <INITIAL>
+    T = 498.15                               # temperature deg K
+    P = 69.7e5                               # pressure Pa
+    velocity = 0.508                       # Velocity (actual) m/s
+    <MASSFRAC>
+      CO     0.18728
+      CO2	 0.41346
+      H2     0.16735
+      H2O    0.00190
+      CH3OH  0.01321
+      CH4    0.07564
+      C2H5OH 1.0474E-05
+      C2H4O2 0.00022
+      N2	*
+    </MASSFRAC>
+  </INITIAL>
+  <PROCESS>
+    isothermal = n
+    adiabatic = n
+    mass_transfer = n
+    pseudo_homogeneous = n
+    T_solid_balance = n
+    shell_side_energy_equation = n
+    continuity_eq = y
+  </PROCESS>
+  <SOLVER>
+    h = 1e-10
+    atol = 1e-10
+    rtol = 1e-08
+    IPos = 1
+  </SOLVER>
+  <OUTPUT>
+    fileNr=1
+    write_molefractions = y
+    write_massfractions = y
+  </OUTPUT>
+</PBR>
+
+

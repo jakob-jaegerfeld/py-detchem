@@ -1,0 +1,64 @@
+{include chem_Pd.inp}
+
+<SURFACE-MODEL>
+  <CHEMSURF>
+    time=100
+    analytical=no
+    write_file=yes
+  </CHEMSURF>
+    Fcatgeo=20.2091
+    <RANDOM_PORE>
+        <ZONE>
+            thickness=32.d-06
+            ngrid=15
+        </ZONE>
+        <MACRO>
+            porosity=0.22
+            diameter=1.45d-6
+        </MACRO>
+        <MICRO>
+            porosity=0.25
+            diameter=18d-9
+        </MICRO>
+        <SOLVER>
+            time=1
+        </SOLVER>
+    </RANDOM_PORE>
+    <EFF_MODEL>
+        O2
+        CO
+       CO2
+        H2
+       H2O
+        NO
+       CH4
+       NO2
+       N2O
+       NH3
+        N2
+     threshold = 1e-5
+    </EFF_MODEL>
+</SURFACE-MODEL>
+
+<SURFPROBE>
+  T/K    = 6.261845e+02
+  p/Pa    = 1.000000e+05
+
+  <GASPHASE>
+    <MOLEFRAC>
+         O2    0.000000e+00
+         CO    2.496314e-03
+         CO2   0.000000e+00
+         H2    0.000000e+00
+         H2O   0.000000e+00
+         NO    2.431256e-03
+         CH4   0.000000e+00
+         NO2   3.196802e-06
+         N2O   0.000000e+00
+         NH3   0.000000e+00
+         N2   *
+    </MOLEFRAC>
+  </GASPHASE>
+
+</SURFPROBE>
+      

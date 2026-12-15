@@ -1,0 +1,166 @@
+7.2 User input
+DETCHEMEQUIL requires an input file equil.inp, thermodynamic data in file thermdata, and the database for
+molecular properties moldata. For convenience, parts of the input file equil.inp, e. g. the species list, may be
+saved in a seperate file and included using an include statement.
+7.2.1 equil.inp
+For running DETCHEMEQUIL once use an input file like this:
+<EQUIL>
+<SPECIES>
+H2 O2 OH H2O H O H2O2 CH4 CO2 CO N2
+</SPECIES>
+<CONDENSED> # optional list of species in a condensed phase
+C 2260 # species name and its density in kg/m3
+</CONDENSED>
+T=1000 # temperature in K
+const p T # constraints: constant pressure & temperature
+<MOLEFRAC> # initial composition
+CH4 0.15
+O2 0.15
+N2 *
+</MOLEFRAC>
+atol=1.d-20 # absolute tolerances
+rtol=1.d-6 # relative tolerances
+Ttol=0.1 # temperature tolerance
+</EQUIL>
+Instead of a single temperature, the user can also specify a temperature range by replacing the T option with
+a definition in the following format:
+<T> from 500 to 1200 step 50 </T>
+The table below lists all available options. Where applicable, the default values are given.
+7.3. OUTPUT 63
+<SPECIES> species list
+<CONDENSED> list of species in a condensed phase (optional)
+T=d or
+temperature=d temperature [K] (default: 298 K)
+<T> or
+<TEMPRATURES> list of temperatures [K]
+p=d or
+pressure=d pressure [Pa] (default: 101325 Pa)
+V=d or
+volume=d volume [m3] (default: 1e-3)
+<MOLEFRAC> species mole fractions
+<MASSFRAC> species mass fractions
+atol=d absolute tolerance of concentrations [mol/m3] (default: 1e-30)
+rtol=d realtive tolerance of concentrations (default: 1e-6)
+Ttol=d absolute tolerance of temperature [K] (default: 0.1)
+const v1 v2 operation condition: choose 2 constant properties from p, V, T, S, H
+Two constraints can be chosen from constant pressure p, volume V, temperature T, enthalpy H or entropy
+S. However, since enthalpy is a function of temperature only for ideal mixtures, constants T and H cannot be
+selected at the same time. The classical equilibrium problem is solved for const T p. If you want the adiabatic
+case choose const H p.
+7.2.2 thermdata
+For a detailed description of the thermdata file see chapter 3.2.
+Here it shall only be mentioned that besides the thermodynamic coefficients the file thermdata also contains
+information about the atomic composition of each species. This information plays an important role when
+running DETCHEMEQUIL. Make sure that the first line of each species contains the atomic composition in the
+correct format, e.g.
+CH3O C 1H 3O 1 0G 300.000 5000.000 1
+ˆ ˆ ˆ ˆ
+C H3 O none
+The symbols are expected in colums 25, 30, 35, and 40. Each atom symbol can be up to two characters
+followed by an integer value in the next 3 columns.
+7.3 Output
+7.3.1 Screen output
+After successfully executing DETCHEMEQUIL the screen will look like this:
+************************************************************************
+**** DETCHEM EQUIL ****
+**** S. Tischer ****
+**** VERSION 2.10.235 ** 2026-04-23 ****
+************************************************************************
+species:
+H2 H 2
+O2 O 2
+OH H 1 O 1
+H2O H 2 O 1
+H H 1
+O O 1
+H2O2 H 2 O 2
+CH4 H 4 C 1
+CO2 O 2 C 1
+CO O 1 C 1
+N2 N 2
+C C 1
+initial conditions:
+p = 101325.00000000000 Pa
+V = 1.0000000000000000E-003 mˆ3
+Vg= 1.0000000000000000E-003 mˆ3
+Vc= 0.0000000000000000 mˆ3
+T = 1000.0000000000000 K
+S = 2.9259917950880592 J/K
+H = 157.58217438080521 J
+G = -2768.4096207072539 J
+gas-phase:
+64 CHAPTER 7. DETCHEMEQUIL
+species moles mole frac
+H2 0.000000E+00 0.000000E+00
+O2 1.827989E-03 1.500000E-01
+OH 0.000000E+00 0.000000E+00
+H2O 0.000000E+00 0.000000E+00
+H 0.000000E+00 0.000000E+00
+O 0.000000E+00 0.000000E+00
+H2O2 0.000000E+00 0.000000E+00
+CH4 1.827989E-03 1.500000E-01
+CO2 0.000000E+00 0.000000E+00
+CO 0.000000E+00 0.000000E+00
+N2 8.530617E-03 7.000000E-01
+condensed phase:
+C 0.000000E+00 NaN
+hypothetical reactions:
+2 H2O > 2 H2 1 O2
+2 H2O > 1 H2 2 OH
+1 H2 > 2 H
+1 H2O > 1 H2 1 O
+2 H2O > 1 H2 1 H2O2
+3 H2 1 CO > 1 H2O 1 CH4
+1 H2O 1 CO > 1 H2 1 CO2
+1 H2 1 CO > 1 H2O 1 C
+Thermodynamic equilibrium:
+p = 101325.00000000000 Pa
+V = 1.1494736214777213E-003 mˆ3
+Vg= 1.1494736214777213E-003 mˆ3
+Vc= 6.6276982946197897E-029 mˆ3
+T = 1000.0000000000000 K
+S = 3.2156224455464164 J/K
+H = -361.49569784847574 J
+G = -3577.1181433948918 J
+gas-phase:
+species moles mole frac
+H2 2.530324E-03 1.806320E-01
+O2 7.895444E-23 5.636314E-21
+OH 1.368506E-14 9.769342E-13
+H2O 1.119240E-03 7.989907E-02
+H 1.345763E-11 9.606986E-10
+O 4.290333E-23 3.062736E-21
+H2O2 2.812344E-22 2.007645E-20
+CH4 3.207385E-06 2.289653E-04
+CO2 7.119570E-04 5.082441E-02
+CO 1.112825E-03 7.944114E-02
+N2 8.530617E-03 6.089744E-01
+condensed phase:
+C 1.247073E-23 1.000000E+00
+DETCHEM -- copyright by O. Deutschmann
+For further information visit www.detchem.com
+First, the atomic compostion of all species is printed, in order to allow checking that the data is read cor-
+rectly. Then the initial conditions are shown (thermodynamic variables and composition). As an additional
+information, one set of hypothetical reactions is printed. Finally, the thermodynamic variables and the compos-
+tion of the mixture in equilibrium are shown.
+7.3.2 equil.plt
+DETCHEMEQUIL creates a file equil.plt that contains the equilibrium composition(s) and their thermodynamic
+variables. This file may be useful for graphical data evaluation in case of multi temperature runs. However, a
+new file is created upon each call of DETCHEMEQUIL, so data will not be appended.
+The output file is in TECPLOT format. TECPLOT will create a line graph upon loading the file equil.plt.
+Nevertheless, this format also allows for easy import into spreadsheet programs like Microsoft Excel. The
+variables in the file are: initial temperature, equilibrium values of pressure, volume, temperature, entropy,
+enthalpy, free enthalpy, amount of species, and species mole fractions (separately for gas and condensed phase).
+7.4. EXAMPLE 65
+500 600 700 800 900 1,000 1,100 1,200
+0
+0.05
+0.1
+0.15
+0.2
+H2
+H2O
+CO2
+CH4
+CO
+Temperature [K]

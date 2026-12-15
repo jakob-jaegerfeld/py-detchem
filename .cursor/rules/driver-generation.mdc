@@ -1,0 +1,46 @@
+---
+description: How to implement DETCHEM application drivers (Channel, Equil, Batch, …)
+globs: src/detchem/drivers/**/*
+alwaysApply: false
+---
+
+# DETCHEM driver generation
+
+## Reference and layout
+
+- Mirror `src/detchem/drivers/Channel/`: `*Driver.py` (TypedDicts + class), `render_*.py`, `__init__.py`, `__tests__/`.
+- Subclass `DetchemDriver`; set `binary_name` and `parameters_type`.
+- Render with `DetchemNode` + `stringify_detchem_node` (see `render_channel.py`). Shared chemistry files stay on the base class.
+- Prefer TypedDict call syntax for parameters; do **not** enable `from __future__ import annotations` in TypedDict driver modules.
+- Shared `<SURFACE-MODEL>` TypedDicts and renderer live in `src/detchem/drivers/shared/` (`surface_model.py`, `render_surface_model.py`). Import those; do **not** redefine `SurfaceModelParameters` / `ChemsurfParams` / washcoat types per driver. Call `ensure_default_surface_model` from `_render_application_file` when surface chemistry warrants a default CHEMSURF block.
+
+## Sources of truth
+
+1. Working examples under `examples/<binary>/` (see `examples/INDEX.md`)
+2. `docs/specs/<binary>/SCHEMA.yaml` (+ INPUT/OUTPUT if needed)
+3. Existing Channel code for Python/API patterns
+
+Do not invent keys absent from SCHEMA and examples. On conflict, follow examples and note it.
+
+## Implementation phases
+
+One binary per phase; stop when the phase gate passes:
+
+1. **Schema → TypedDicts** only
+2. **Renderer + golden tests** against `examples/<binary>/**/*.inp`
+3. **Driver shell** (`_render_application_file`); stub parse/output until needed
+4. **Expand** one tag family / fixture at a time
+
+Defer `_parse_input_file` until render + goldens are solid. Skip `manual_only` SCHEMA keys unless a fixture needs them.
+
+## Conventions
+
+- Primary field names = SCHEMA primary keys (example/underscore spellings). DETCHEM aliases only at render/parse.
+- Python `bool` → DETCHEM `y`/`n` at render time.
+- After each fixture change: run `pytest` for that driver package.
+
+## Do not
+
+- Rewrite Channel unless a test fails or SCHEMA exposes a real gap vs examples.
+- Generate Equil and Batch in the same unscoped turn.
+- Add exploit-style or unrelated refactors outside the driver package.

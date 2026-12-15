@@ -1,0 +1,387 @@
+# Machine-readable contract for DETCHEMBATCH.
+# Derived from INPUT.md / OUTPUT.md / EXAMPLE.md + examples/batch/** (+ INDEX.md).
+# Truth order on conflict: examples > manual (see notes).
+#
+# Conventions (aligned with channel/SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer example/underscore spellings; spaced manual forms are aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: batch
+application_file: batch.inp
+root_tag: BATCH
+
+notes:
+  - "Prefer underscore tag/member forms used in examples (`V_PROFILE`, `mole_fraction`, `const_quantity`, …) over spaced manual spellings (`V Profile`, `mole fraction`, `const quantity`). Spaced forms are aliases only."
+  - "OUTPUT.md names `.plt` files as `batch_n***.plt` (no underscore before the fileNr suffix); examples write `batch_n_001.plt` etc. Filenames below follow examples."
+  - "OUTPUT.md also mentions sensitivity names `batch sens abs ***.plt` / `batch sens rel ***.plt` in one place; section 8.3.3 / file table use `batch_sens_abs***.txt` / `batch_sens_rel***.txt`. Schema uses the `.txt` forms."
+  - "`<SENSITIVITY>` appears only as a commented block in `examples/batch/NO-O2/batch.inp` (underscore spellings). Treated as not exercised; keys remain coverage: manual_only."
+  - "Reactor mode rules (mutually exclusive): either pressure profile or volume profile; either `T_PROFILE` or `CONST_QUANTITY`; do not combine a user profile with an initial value for the same quantity (`p`, `V`, or `T`)."
+  - "Bool defaults from the manual (y/n / yes/no) are recorded as true/false."
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+
+input:
+  BATCH:
+    required: true
+    coverage: both
+    keys:
+      solver_id:
+        type: int
+        required: false
+        default: 0
+        aliases: [solver]
+        unit: null
+        coverage: both
+        notes: "0 = LIMEX, 1 = DAESOL (manual aliases LIMEX / DAESOL via solver)."
+
+      p/Pa:
+        type: float
+        required: conditional
+        default: null
+        aliases: [pressure]
+        unit: Pa
+        coverage: both
+        notes: "Initial pressure when using V_PROFILE (no P_PROFILE)."
+
+      V/m3:
+        type: float
+        required: conditional
+        default: null
+        aliases: [volume]
+        unit: m3
+        coverage: both
+        notes: "Initial volume when using P_PROFILE (no V_PROFILE)."
+
+      A/m2:
+        type: float
+        required: null
+        default: null
+        aliases: ["surface area"]
+        unit: m2
+        coverage: both
+
+      time:
+        type: float
+        required: true
+        default: null
+        aliases: []
+        unit: s
+        coverage: both
+
+      ini_surf:
+        type: bool
+        required: false
+        default: false
+        aliases: ["ini surf"]
+        unit: null
+        coverage: manual_only
+        notes: "Equilibrium surface coverages at init; LIMEX only (solver_id=0)."
+
+      cov_relax:
+        type: float
+        required: false
+        default: 1
+        aliases: ["cov relax"]
+        unit: null
+        coverage: manual_only
+
+      atol:
+        type: float
+        required: false
+        default: 1.0e-12
+        aliases: []
+        unit: mol/m3
+        coverage: both
+
+      rtol:
+        type: float
+        required: false
+        default: 1.0e-6
+        aliases: []
+        unit: null
+        coverage: both
+
+      h:
+        type: float
+        required: false
+        default: 1.0e-10
+        aliases: []
+        unit: s
+        coverage: both
+
+      hmax:
+        type: float
+        required: false
+        default: null
+        aliases: []
+        unit: s
+        coverage: both
+        notes: "Default: solver chooses."
+
+      daesol_ESW:
+        type: float
+        required: false
+        default: 1.0e-02
+        aliases: ["daesol ESW"]
+        unit: null
+        coverage: manual_only
+        notes: "DAESOL only; stiff gas/surface systems may need ~1e-2 → 1e-7."
+
+      daesol_ETA:
+        type: float
+        required: false
+        default: 1.0e-11
+        aliases: ["daesol ETA"]
+        unit: null
+        coverage: manual_only
+        notes: "DAESOL only; stiff gas/surface systems may need ~1e-10 → 1e-14."
+
+    children:
+      MOLEFRAC:
+        required: false
+        form: species_value_lines
+        allows_balance: "*"
+        coverage: both
+        notes: "Initial gas-phase mole fractions. Examples use this; mutually exclusive with MASSFRAC in practice."
+        keys: {}
+
+      MASSFRAC:
+        required: false
+        form: species_value_lines
+        coverage: manual_only
+        notes: "Initial gas-phase mass fractions. No example in corpus."
+        keys: {}
+
+      COVERAGE:
+        required: false
+        form: species_value_lines
+        coverage: manual_only
+        notes: "Initial surface coverages; default from SPECIES if omitted. No example in corpus."
+        keys: {}
+
+      V_PROFILE:
+        required: conditional
+        form: time_value_pairs
+        aliases: ["V Profile"]
+        units: { time: s, value: m3 }
+        coverage: both
+        notes: "Mutually exclusive with P_PROFILE. Times strictly increasing; linear interpolation."
+        keys: {}
+
+      P_PROFILE:
+        required: conditional
+        form: time_value_pairs
+        aliases: ["p Profile", "P Profile"]
+        units: { time: s, value: Pa }
+        coverage: both
+        notes: "Mutually exclusive with V_PROFILE."
+        keys: {}
+
+      T_PROFILE:
+        required: conditional
+        form: time_value_pairs
+        aliases: ["T Profile"]
+        units: { time: s, value: K }
+        coverage: both
+        notes: "Mutually exclusive with CONST_QUANTITY for the same run."
+        keys: {}
+
+      CONST_QUANTITY:
+        required: conditional
+        aliases: ["CONST QUANTITY"]
+        coverage: both
+        notes: "Isenthalpic/adiabatic; mutually exclusive with T_PROFILE."
+        keys:
+          T/K:
+            type: float
+            required: true
+            default: null
+            aliases: [temperature]
+            unit: K
+            coverage: both
+          const_quantity:
+            type: enum
+            required: false
+            default: H
+            aliases: ["const quantity"]
+            enum: [H, Q]
+            unit: null
+            coverage: both
+            notes: "H = isenthalpic, Q = adiabatic."
+          surf_thermdata:
+            type: bool
+            required: false
+            default: false
+            aliases: ["surf thermdata"]
+            unit: null
+            coverage: both
+            notes: "true = include surface thermo data."
+
+      OUTPUT:
+        required: false
+        coverage: both
+        keys:
+          mole:
+            type: bool
+            required: false
+            default: true
+            aliases: []
+            unit: null
+            coverage: both
+          concentration:
+            type: bool
+            required: false
+            default: false
+            aliases: []
+            unit: null
+            coverage: both
+          mole_fraction:
+            type: bool
+            required: false
+            default: false
+            aliases: ["mole fraction"]
+            unit: null
+            coverage: both
+            notes: "INPUT.md table primary is spaced `mole fraction`; examples use underscore."
+          mass_fraction:
+            type: bool
+            required: false
+            default: false
+            aliases: ["mass fraction"]
+            unit: null
+            coverage: both
+            notes: "INPUT.md table primary is spaced `mass fraction`; examples use underscore."
+          fileNr:
+            type: int
+            required: false
+            default: 1
+            aliases: []
+            unit: null
+            coverage: both
+            notes: "Numeric suffix in output filenames (examples pad to 3 digits, e.g. 001)."
+          dt_out:
+            type: float
+            required: false
+            default: null
+            aliases: ["dt out"]
+            unit: s
+            coverage: both
+            notes: "Minimum write interval; default none (every integration step)."
+          monitor:
+            type: int
+            required: false
+            default: 0
+            aliases: []
+            unit: null
+            coverage: both
+            notes: "0 = no time on screen; 1 = print integration time column."
+
+      SENSITIVITY:
+        required: false
+        coverage: manual_only
+        notes: "DAESOL only. No active example; NO-O2 has a commented block with underscore spellings."
+        keys:
+          complete:
+            type: bool
+            required: false
+            default: false
+            aliases: []
+            unit: null
+            coverage: manual_only
+            notes: "true = all kinetic parameters; false = only reactions flagged with * before first kinetic parameter."
+          absolute_sensitivity:
+            type: bool
+            required: false
+            default: false
+            aliases: ["absolute sensitivity"]
+            unit: null
+            coverage: manual_only
+          relative_sensitivity:
+            type: bool
+            required: false
+            default: false
+            aliases: ["relative sensitivity"]
+            unit: null
+            coverage: manual_only
+          "d(n_i)/d(lnp_j)":
+            type: bool
+            required: false
+            default: true
+            aliases: ["d(n i)/d(lnp j)"]
+            unit: null
+            coverage: manual_only
+            notes: "true = sensitivities w.r.t. ln p_j; recommended for mechanism development."
+          threshold_lnp:
+            type: float
+            required: false
+            default: 1000
+            aliases: ["threshold lnp"]
+            unit: null
+            coverage: manual_only
+            notes: "When d(n_i)/d(lnp_j)=true, only parameters with p_j > threshold are included."
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+output:
+  files:
+    - name: batch_n_NNN.plt
+      pattern: "batch_n_{fileNr:03d}.plt"
+      enabled_by: mole
+      example: batch_n_001.plt
+      coverage: both
+      notes: "Mole numbers; species prefixed with `n`."
+
+    - name: batch_c_NNN.plt
+      pattern: "batch_c_{fileNr:03d}.plt"
+      enabled_by: concentration
+      example: batch_c_001.plt
+      coverage: both
+      notes: "Concentrations; species prefixed with `c`."
+
+    - name: batch_x_NNN.plt
+      pattern: "batch_x_{fileNr:03d}.plt"
+      enabled_by: mole_fraction
+      example: batch_x_001.plt
+      coverage: both
+      notes: "Gas mole fractions (`x`); surface species as coverages (`cov`)."
+
+    - name: batch_y_NNN.plt
+      pattern: "batch_y_{fileNr:03d}.plt"
+      enabled_by: mass_fraction
+      example: batch_y_001.plt
+      coverage: both
+      notes: "Gas mass fractions (`y`); surface species as coverages (`cov`)."
+
+    - name: batch_sens_absNNN.txt
+      pattern: "batch_sens_abs{fileNr:03d}.txt"
+      enabled_by: absolute_sensitivity
+      coverage: manual_only
+      notes: "Absolute sensitivity coefficients; requires DAESOL + SENSITIVITY. Manual also cites spaced `.plt` naming in one options section."
+
+    - name: batch_sens_relNNN.txt
+      pattern: "batch_sens_rel{fileNr:03d}.txt"
+      enabled_by: relative_sensitivity
+      coverage: manual_only
+      notes: "Relative sensitivity coefficients; requires DAESOL + SENSITIVITY."
+
+  plt_layout:
+    format: TECPLOT
+    common_variables: [time, pressure, volume, temperature]
+    species_prefixes:
+      n: moles
+      c: concentrations
+      x: mole_fractions_gas
+      y: mass_fractions_gas
+      cov: surface_coverages_in_x_and_y_files
+
+  screen:
+    monitor:
+      0: "No integration time on screen (default)."
+      1: "Integration progress; time [s] column."

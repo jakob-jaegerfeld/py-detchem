@@ -1,0 +1,530 @@
+# DETCHEMPBR schema — reconciled from INPUT.md / OUTPUT.md / EXAMPLE.md
+# and examples/pbr/** (+ examples/INDEX.md).
+# Truth order on conflict: example > manual (see notes).
+#
+# Conventions (shared with channel/equil/batch SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer example spellings; manual aliases listed under aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: pbr
+application_file: pbr.inp
+root_tag: PBR
+
+preamble:
+  include:
+    form: "{include <file>}"
+    coverage: example_only
+    seen_in:
+      - examples/pbr/CPOX
+      - examples/pbr/CPOX-mechID
+      - examples/pbr/DRM
+      - examples/pbr/NO-O2-sg
+      - examples/pbr/pbr-vbf-chen-gasphase-impurities
+      - examples/pbr/pbr-vbf-chen-surface-impurities
+      - docs/specs/pbr/EXAMPLE.md
+  SURFACE-MODEL:
+    coverage: both
+    seen_in:
+      - examples/pbr/CPOX
+      - examples/pbr/CPOX-mechID
+      - examples/pbr/DRM
+      - examples/pbr/NO-O2-sg
+      - examples/pbr/pbr-vbf-chen-surface-impurities
+      - docs/specs/pbr/EXAMPLE.md
+    notes: >
+      Absent in pbr-vbf-chen-gasphase-impurities (gas-only UDF).
+      Shared docs: docs/specs/_shared/surface-models.md.
+    keys:
+      CHEMSURF:
+        hini: { type: float, coverage: both }
+        time: { type: float, coverage: both }
+        rTol: { type: float, coverage: example_only, aliases: [rtol] }
+        aTol: { type: float, coverage: example_only, aliases: [atol] }
+      Fcatgeo:
+        type: float
+        coverage: both
+        seen_in: [examples/pbr/CPOX, examples/pbr/DRM]
+        notes: "Member form Fcatgeo=<float> in examples."
+
+input:
+  PBR:
+    notes: "Child order in examples: GEOMETRY, INITIAL, PROCESS, T-PROFILE?, SOLVER, OUTPUT."
+
+  GEOMETRY:
+    keys:
+      reactor:
+        type: string
+        required: false
+        default: cylindrical
+        aliases: []
+        coverage: both
+      radius:
+        type: float
+        required: null
+        default: null
+        unit: m
+        coverage: both
+      second_dimension:
+        type: float
+        required: false
+        default: null
+        aliases: ["second dimension"]
+        unit: m
+        coverage: manual_only
+
+  SECTION:
+    keys:
+      length:
+        type: float
+        required: null
+        default: null
+        unit: m
+        coverage: both
+      wall_temp:
+        type: float
+        required: null
+        default: null
+        aliases: ["wall temp"]
+        unit: K
+        coverage: both
+      ignition_temp:
+        type: float
+        required: false
+        default: 0
+        aliases: ["ignition temp"]
+        unit: K
+        coverage: manual_only
+      gas_chem:
+        type: bool
+        required: false
+        default: true
+        aliases: ["gas chem"]
+        coverage: both
+      surf_chem:
+        type: bool
+        required: false
+        default: false
+        aliases: ["surf chem"]
+        coverage: both
+      mechID:
+        type: int
+        required: false
+        default: 1
+        aliases: []
+        coverage: both
+        seen_in: [examples/pbr/CPOX-mechID]
+      particle_geometry:
+        type: string
+        required: false
+        default: spherical
+        aliases: ["particle geometry"]
+        coverage: both
+        notes: "spherical | cylindrical; manual example also uses sphere."
+      "Fcat/geo":
+        type: float
+        required: false
+        default: 1
+        aliases: []
+        coverage: both
+        seen_in: [examples/pbr/CPOX-mechID]
+      particle_diameter:
+        type: float
+        required: null
+        default: null
+        aliases: ["particle diameter"]
+        unit: m
+        coverage: both
+      particle_length:
+        type: float
+        required: false
+        default: null
+        aliases: ["particle length"]
+        unit: m
+        coverage: both
+      porosity:
+        type: float
+        required: null
+        default: null
+        coverage: both
+      particle_therm_conductivity:
+        type: float
+        required: false
+        default: null
+        aliases: ["particle therm conductivity"]
+        unit: W/m/K
+        coverage: both
+      area_to_volume_ratio:
+        type: float
+        required: false
+        default: null
+        aliases: ["area to volume ratio"]
+        unit: 1/m
+        coverage: both
+      pressure_drop_method:
+        type: int
+        required: false
+        default: 1
+        aliases: ["pressure drop method"]
+        coverage: manual_only
+      emissivity:
+        type: float
+        required: false
+        default: 1.0
+        coverage: manual_only
+
+  WALL:
+    keys:
+      wall_thickness:
+        type: float
+        required: false
+        default: 0
+        aliases: ["wall thickness"]
+        unit: m
+        coverage: both
+      thermal_conductivity_wall:
+        type: float
+        required: false
+        default: null
+        aliases: ["thermal conductivity wall", "thermal_conductivity"]
+        unit: W/m/K
+        coverage: both
+        notes: >
+          Manual example uses thermal_conductivity=45;
+          working examples use thermal_conductivity_wall — prefer examples.
+      heat_trans_coeff_outside:
+        type: float
+        required: false
+        default: null
+        aliases: ["heat trans coeff outside"]
+        unit: W/m2/K
+        coverage: both
+      overall_heat_trans_coeff:
+        type: float
+        required: false
+        default: null
+        aliases: ["overall heat trans coeff"]
+        unit: W/m2/K
+        coverage: both
+        seen_in: [examples/pbr/pbr-vbf-chen-surface-impurities]
+      heat_flux:
+        type: float
+        required: false
+        default: null
+        aliases: ["heat flux"]
+        unit: W/m2
+        coverage: manual_only
+      radial_solid_cal_method:
+        type: int
+        required: false
+        default: 1
+        aliases: ["radial solid cal method"]
+        coverage: both
+        seen_in: [examples/pbr/CPOX-mechID, examples/pbr/DRM]
+      radial_fluid_cal_method:
+        type: int
+        required: false
+        default: 2
+        aliases: ["radial fluid cal method"]
+        coverage: both
+      Biot_number_cal_method:
+        type: int
+        required: false
+        default: 2
+        aliases: ["Biot number cal method"]
+        coverage: both
+      wall_nusselt_number_method:
+        type: int
+        required: false
+        default: 3
+        aliases: ["wall nusselt number method"]
+        coverage: both
+      fluid_solid_transfer_cal_method:
+        type: int
+        required: false
+        default: 2
+        aliases: ["fluid solid transfer cal method"]
+        coverage: manual_only
+      Overall_U_cal_method:
+        type: int
+        required: false
+        default: 1
+        aliases: ["Overall U cal method"]
+        coverage: manual_only
+      plug_wall_heat_trans_method:
+        type: int
+        required: false
+        default: 4
+        aliases: ["plug wall heat trans method"]
+        coverage: manual_only
+        notes: "Commented in DRM example only."
+
+  COOLANT:
+    coverage: manual_only
+    notes: "Nested under WALL; requires shell_side_energy_equation=y. Not in examples."
+
+  INITIAL:
+    keys:
+      T:
+        type: float
+        required: null
+        default: null
+        unit: K
+        coverage: both
+      P:
+        type: float
+        required: false
+        default: 1.0e5
+        unit: Pa
+        coverage: both
+      velocity:
+        type: float
+        required: null
+        default: null
+        unit: m/s
+        coverage: both
+    MOLEFRAC:
+      type: species_fraction_block
+      allows_balance: "*"
+      coverage: both
+      seen_in: [examples/pbr/CPOX]
+    MASSFRAC:
+      type: species_fraction_block
+      allows_balance: "*"
+      coverage: both
+      seen_in:
+        - examples/pbr/CPOX-mechID
+        - examples/pbr/DRM
+        - examples/pbr/NO-O2-sg
+        - examples/pbr/pbr-vbf-chen-gasphase-impurities
+        - examples/pbr/pbr-vbf-chen-surface-impurities
+
+  PROCESS:
+    keys:
+      isothermal:
+        type: bool
+        required: false
+        default: true
+        coverage: both
+      adiabatic:
+        type: bool
+        required: false
+        default: false
+        coverage: both
+      mass_transfer:
+        type: bool
+        required: false
+        default: false
+        aliases: ["mass transfer"]
+        coverage: both
+      cov_relax:
+        type: float
+        required: false
+        default: 1.0
+        aliases: ["cov relax"]
+        coverage: manual_only
+      pseudo_homogeneous:
+        type: bool
+        required: false
+        default: false
+        aliases: ["pseudo homogenous", "pseudo_homogenous"]
+        coverage: both
+        seen_in: [examples/pbr/pbr-vbf-chen-gasphase-impurities]
+      T_solid_balance:
+        type: bool
+        required: false
+        default: false
+        aliases: ["T solid balance"]
+        coverage: both
+      continuity_eq:
+        type: bool
+        required: false
+        default: true
+        aliases: ["continuity eq"]
+        coverage: both
+        seen_in: [examples/pbr/pbr-vbf-chen-surface-impurities]
+      axial_T_profile:
+        type: bool
+        required: false
+        default: false
+        aliases: ["axial T profile"]
+        coverage: both
+        seen_in: [examples/pbr/NO-O2-sg]
+      shell_side_energy_equation:
+        type: bool
+        required: false
+        default: false
+        aliases: ["shell side energy equation"]
+        coverage: both
+      surf_units_mol_m3_sec:
+        type: bool
+        required: false
+        default: false
+        aliases: ["surf units mol m3 sec"]
+        coverage: manual_only
+      pressure_drop_eq:
+        type: bool
+        required: false
+        default: false
+        aliases: ["pressure drop eq"]
+        coverage: manual_only
+      real_gas:
+        type: bool
+        required: false
+        default: false
+        aliases: ["real gas"]
+        coverage: manual_only
+      ignore_warnings:
+        type: bool
+        required: false
+        default: null
+        coverage: example_only
+        notes: "Seen in some upstream DETCHEM tests; not in current examples/pbr corpus."
+
+  T-PROFILE:
+    type: profile_pairs
+    pair: [z, T]
+    units: [m, K]
+    coverage: both
+    seen_in: [examples/pbr/NO-O2-sg]
+    notes: "Requires axial_T_profile=y. Sibling under PBR, not inside PROCESS."
+
+  SOLVER:
+    keys:
+      atol:
+        type: float
+        required: false
+        default: 1.0e-6
+        coverage: both
+      rtol:
+        type: float
+        required: false
+        default: 1.0e-6
+        coverage: both
+      h:
+        type: float
+        required: false
+        default: 1.0e-10
+        unit: m
+        coverage: both
+      hmax:
+        type: float
+        required: false
+        default: null
+        unit: m
+        coverage: manual_only
+      max_iter:
+        type: float
+        required: false
+        default: null
+        aliases: ["max iter"]
+        coverage: manual_only
+      IPos:
+        type: int
+        required: false
+        default: 1
+        coverage: both
+
+  OUTPUT:
+    keys:
+      fileNr:
+        type: int
+        required: false
+        default: 1
+        coverage: both
+      dz_out:
+        type: float
+        required: false
+        default: null
+        aliases: ["dz out"]
+        unit: m
+        coverage: manual_only
+      write_molefractions:
+        type: bool
+        required: false
+        default: true
+        aliases: ["write molefractions"]
+        coverage: both
+      write_massfractions:
+        type: bool
+        required: false
+        default: false
+        aliases: ["write massfractions"]
+        coverage: both
+      write_coverages:
+        type: bool
+        required: false
+        default: false
+        aliases: ["write coverages"]
+        coverage: both
+      write_concentrations:
+        type: bool
+        required: false
+        default: false
+        aliases: ["write concentrations"]
+        coverage: manual_only
+      write_transfer_coeff:
+        type: bool
+        required: false
+        default: false
+        aliases: ["write transfer coeff"]
+        coverage: both
+      write_flow_number:
+        type: bool
+        required: false
+        default: false
+        aliases: ["write flow number"]
+        coverage: manual_only
+
+  REACTION-FLOW:
+    coverage: manual_only
+  CUSTOM:
+    coverage: manual_only
+
+output:
+  files:
+    - name: PBR-molefracs#####.plt
+      pattern: "PBR-molefracs{fileNr:05d}.plt"
+      enabled_by: write_molefractions
+      example: PBR-molefracs00001.plt
+      coverage: both
+
+    - name: PBR-massfracs#####.plt
+      pattern: "PBR-massfracs{fileNr:05d}.plt"
+      enabled_by: write_massfractions
+      example: PBR-massfracs00001.plt
+      coverage: both
+
+    - name: PBR-coverages#####.plt
+      pattern: "PBR-coverages{fileNr:05d}.plt"
+      enabled_by: write_coverages
+      example: PBR-coverages00001.plt
+      coverage: both
+
+    - name: PBR-concentrations#####.plt
+      pattern: "PBR-concentrations{fileNr:05d}.plt"
+      enabled_by: write_concentrations
+      coverage: manual_only
+
+    - name: PBR-transfer-coeff#####.plt
+      pattern: "PBR-transfer-coeff{fileNr:05d}.plt"
+      enabled_by: write_transfer_coeff
+      example: null
+      coverage: both
+      notes: "Enabled in pbr-vbf-chen-gasphase-impurities; file may be large."
+
+    - name: PBR-flow-number#####.plt
+      pattern: "PBR-flow-number{fileNr:05d}.plt"
+      enabled_by: write_flow_number
+      coverage: manual_only
+
+notes:
+  - Prefer examples over manual on conflict (underscore keys; thermal_conductivity_wall).
+  - Manual defaults isothermal=y; several examples set isothermal=n.
+  - Coverage gaps (INDEX.md): adiabatic=y, mass_transfer, T_solid_balance,
+    COOLANT/jacket, REACTION-FLOW, CUSTOM, washcoat MIXED_DIFF, transient,
+    non-cylindrical reactors.
+  - Bool defaults from the manual are recorded as true/false.
+  - required: null means unspecified in the manual table.
