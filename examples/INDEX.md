@@ -59,6 +59,16 @@ Tag/key inventory from application `.inp` files. Use this before generating `doc
 
 ---
 
+## CSTR (`cstr.inp`)
+
+| Path | What it exercises | App tags / keys | Notable outputs |
+|------|-------------------|-----------------|-----------------|
+| `cstr/manual_example/` | Manual NO₂/N₂ CSTR (adiabatic) | `{include}`, SURFACE-MODEL CHEMSURF, INITIAL/INLET MOLEFRAC `*`, Vflux, p/Pa, volume, surface, isothermal=n, fileNr, dt_out, ini_surf | *(input-only synthetic; no `.plt` yet)* |
+
+**Coverage gaps:** CASCADE, UDF volume, MASSFRAC, COVERAGE, TPD `dT/s`/`dT/min`, `thermal_coverage_contribution`, binary run outputs.
+
+---
+
 ## Surfprobe (`surfprobe.inp`)
 
 | Path | What it exercises | App tags / keys | Notable outputs |
@@ -76,6 +86,7 @@ Tag/key inventory from application `.inp` files. Use this before generating `doc
 | Channel | 5 | Yes — good tag diversity |
 | Equil | 4 (incl. nested T-range) | Yes |
 | Batch | 4 | Yes — constraint modes covered |
+| CSTR | 1 | Yes — specs + SCHEMA for manual_example |
 | PBR | 6 | Yes — after specs (good chemistry/geometry diversity) |
 | Surfprobe | 1 | Yes — specs + SCHEMA for NO-O2-sg |
 

@@ -29,10 +29,6 @@ class OutputResources:
         file_path = os.path.join(self._cwd, file_name)
         return ParseCSVParamsWithPath(file_path=file_path, **parse_csv_params)
 
-    def __repr__(self) -> str:
-        # TODO: _resource_defintiions no longer exists
-        return f"{self.__class__.__name__}(available={list(self._resource_definitions.keys())})"
-
 class Logs:
     def __init__(self, stdout_path: str, stderr_path: str):
         self._stdout_path = stdout_path

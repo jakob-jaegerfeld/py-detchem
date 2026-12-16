@@ -24,6 +24,7 @@ Raw extracts: [_raw/](./_raw/) (`general-input.txt`, per-app `.txt`).
 | Equil | [equil/INPUT.md](./equil/INPUT.md) | [equil/OUTPUT.md](./equil/OUTPUT.md) | [equil/EXAMPLE.md](./equil/EXAMPLE.md) | [SCHEMA.yaml](./equil/SCHEMA.yaml) |
 | Batch | [batch/INPUT.md](./batch/INPUT.md) | [batch/OUTPUT.md](./batch/OUTPUT.md) | [batch/EXAMPLE.md](./batch/EXAMPLE.md) | [SCHEMA.yaml](./batch/SCHEMA.yaml) |
 | Channel | [channel/INPUT.md](./channel/INPUT.md) | [channel/OUTPUT.md](./channel/OUTPUT.md) | [channel/EXAMPLE.md](./channel/EXAMPLE.md) | [SCHEMA.yaml](./channel/SCHEMA.yaml) |
+| CSTR | [cstr/INPUT.md](./cstr/INPUT.md) | [cstr/OUTPUT.md](./cstr/OUTPUT.md) | [cstr/EXAMPLE.md](./cstr/EXAMPLE.md) | [SCHEMA.yaml](./cstr/SCHEMA.yaml) |
 | PBR | [pbr/INPUT.md](./pbr/INPUT.md) | [pbr/OUTPUT.md](./pbr/OUTPUT.md) | [pbr/EXAMPLE.md](./pbr/EXAMPLE.md) | [SCHEMA.yaml](./pbr/SCHEMA.yaml) |
 | Surfprobe | [surfprobe/INPUT.md](./surfprobe/INPUT.md) | [surfprobe/OUTPUT.md](./surfprobe/OUTPUT.md) | [surfprobe/EXAMPLE.md](./surfprobe/EXAMPLE.md) | [SCHEMA.yaml](./surfprobe/SCHEMA.yaml) |
 

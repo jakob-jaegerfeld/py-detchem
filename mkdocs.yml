@@ -45,6 +45,7 @@ nav:
   - Driver Guides:
       - Batch: guides/batch.md
       - Channel: guides/channel.md
+      - CSTR: guides/cstr.md
       - Equil: guides/equil.md
       - PBR: guides/pbr.md
       - Surfprobe: guides/surfprobe.md
@@ -58,6 +59,7 @@ nav:
       - Drivers:
           - Batch: driver/batch.md
           - Channel: driver/channel.md
+          - CSTR: driver/cstr.md
           - Equil: driver/equil.md
           - PBR: driver/pbr.md
           - Surfprobe: driver/surfprobe.md

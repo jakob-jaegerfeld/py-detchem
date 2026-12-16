@@ -6,7 +6,7 @@ Use the Python API to configure reactor drivers, run DETCHEM binaries, and work 
 
 ## What it does
 
-- **Drivers** — `Batch`, `Channel`, `Equil`, `PBR`, and `Surfprobe` classes that render inputs, run the simulation, expose parsed results and offer additional functionalities such as degree of rate control or reaction pathway analysis
+- **Drivers** — `Batch`, `Channel`, `Cstr`, `Equil`, `PBR`, and `Surfprobe` classes that render inputs, run the simulation, expose parsed results and offer additional functionalities such as degree of rate control or reaction pathway analysis
 - **Mechanisms** — `SpeciesDatabase` and `SurfaceMechanism` for loading, editing, and analysing kinetic/thermodynamic data (including number of packaged mechanisms)
 - **Analysis** — extras on top of a run where available (for example degree of rate control)
 
@@ -37,10 +37,10 @@ This documentation includes detailed examples of how to use `py-detchem`. All ex
 - **[Installation](installation.md)** — install the package and link binaries
 - **[Quickstart](quickstart.md)** — run your first simulation
 - **Basics** — [SpeciesDatabase](basics/species_database.md), [SurfaceMechanism](basics/surface_mechanism.md), [Running Simulations](basics/running_simulations.md)
-- **Driver guides** — how-tos for [Batch](guides/batch.md), [Channel](guides/channel.md), [Equil](guides/equil.md), [PBR](guides/pbr.md), [Surfprobe](guides/surfprobe.md)
+- **Driver guides** — how-tos for [Batch](guides/batch.md), [Channel](guides/channel.md), [CSTR](guides/cstr.md), [Equil](guides/equil.md), [PBR](guides/pbr.md), [Surfprobe](guides/surfprobe.md)
 - **Catalytic experiments** — [Light-off](guides/light_off.md)
 - **Utils** — [CLI](utils/cli.md), [Packaged mechanisms](utils/packaged_mechanisms.md), [Energy diagrams](utils/energy_diagram.md)
-- **API Reference** — drivers ([Batch](driver/batch.md), [Channel](driver/channel.md), [Equil](driver/equil.md), [PBR](driver/pbr.md), [Surfprobe](driver/surfprobe.md)), [SpeciesDatabase](api/species_database.md), [SurfaceMechanism](api/surface_mechanism.md), and utils ([CLI](api/cli.md), [Packaged mechanisms](api/packaged_mechanisms.md), [Energy diagrams](api/energy_diagram.md))
+- **API Reference** — drivers ([Batch](driver/batch.md), [Channel](driver/channel.md), [CSTR](driver/cstr.md), [Equil](driver/equil.md), [PBR](driver/pbr.md), [Surfprobe](driver/surfprobe.md)), [SpeciesDatabase](api/species_database.md), [SurfaceMechanism](api/surface_mechanism.md), and utils ([CLI](api/cli.md), [Packaged mechanisms](api/packaged_mechanisms.md), [Energy diagrams](api/energy_diagram.md))
 
 ## Next steps
 

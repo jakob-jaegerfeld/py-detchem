@@ -1,20 +1,18 @@
 """DETCHEMPBR driver public API."""
 
-from detchem.drivers.PBR.PBRDriver import (
-    ChemsurfParams,
-    PBR,
+from detchem.drivers.PBR.PBRDriver import PBR, PBRResult
+from detchem.drivers.PBR.PBROutput import PBROutput
+from detchem.drivers.PBR.PBRParameters import (
     PBRGeometry,
     PBRInitial,
-    PBROutput,
     PBROutputParams,
     PBRParameters,
     PBRProcess,
-    PBRResult,
     PBRSection,
     PBRSolver,
     PBRWall,
-    SurfaceModelParameters,
 )
+from detchem.drivers.shared.surface_model import ChemsurfParams, SurfaceModelParameters
 
 __all__ = [
     "ChemsurfParams",

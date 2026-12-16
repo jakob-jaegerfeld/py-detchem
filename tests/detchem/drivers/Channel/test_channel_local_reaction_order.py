@@ -115,10 +115,10 @@ def _setup_no_co_channel() -> Channel:
     )
 
 
-def test_axial_reaction_order():
+def test_local_reaction_order():
     channel = _setup_no_co_channel()
     n_z = 2
-    orders = channel.axial_reaction_order(
+    orders = channel.local_reaction_order(
         carrier_gas="N2",
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},

@@ -138,7 +138,6 @@ zensical serve
 For both developer and docs extras: `pip install -e ".[dev,docs]"`.
 
 # TODO
-- Add more drivers: CSTR
 - Gas phase mechanisms
 - Load simulation parameters from `.inp` files directly, or even complete folders
 - render cantera mechanism

@@ -18,10 +18,6 @@ from detchem.pbr import PBR, PBRParameters
 3. Construct `PBR(...)` and call `.run()`.
 4. Inspect the returned `PBRResult` (and any written output files).
 
-## Next
-
-See the [PBR driver reference](../driver/pbr.md) for parameters, outputs, and API details.
-
 ## Run simulation
 
 ```python
@@ -213,9 +209,9 @@ df_pbr_equil.plot(x=x, y=y, label=f'{y} (thermodyn. equil.)', ax=molefracs_plot)
 
 ### Sensitivities
 
-#### Axial DRC
+#### Local DRC
 
-`PBR.axial_kinetic_drc()` maps how kinetic degree of rate control of the surface mechanism varies along the bed.
+`PBR.local_kinetic_drc()` maps how kinetic degree of rate control of the surface mechanism varies along the bed.
 
 The local gas-phase conditions are taken from the 1D `molefracs` profile. For each axial position the conditions are used to set up a local [`Surfprobe`](surfprobe.md) and evaluate `Surfprobe.kinetic_drc()`. The result is the kinetic DRC of each surface flux (e.g. `rate_CH4`) as a function of axial coordinate `z`.
 
@@ -224,7 +220,7 @@ For the definition of kinetic DRC, see the Surfprobe guide and [doi:10.1021/acsc
 ```python
 import pandas as pd
 
-drc = pbr.axial_kinetic_drc()
+drc = pbr.local_kinetic_drc()
 
 # Plot against axial coordinate
 df_CH4 = pd.DataFrame(drc["rate_CH4"])
@@ -236,18 +232,18 @@ ax = df_CH4.plot(
     ylabel="DRC (CH4 surface flux)",
 )
 ```
-![Axial kinetic DRC for CH4 surface flux](../assets/guides/pbr/axial_drc_CH4.png){ width="60%" }
+![Local kinetic DRC for CH4 surface flux](../assets/guides/pbr/local_drc_CH4.png){ width="60%" }
 
-#### Axial thermodynamic DRC
+#### Local thermodynamic DRC
 
-`PBR.axial_thermodynamic_drc()` maps thermodynamic degree of rate control along the bed the same way, calling `Surfprobe.thermodynamic_drc()` at each axial position. By default only adsorbates are perturbed (`mode="adsorbates"`); use `mode="all"` to include gas-phase species. Result columns are species names rather than reactions.
+`PBR.local_thermodynamic_drc()` maps thermodynamic degree of rate control along the bed the same way, calling `Surfprobe.thermodynamic_drc()` at each axial position. By default only adsorbates are perturbed (`mode="adsorbates"`); use `mode="all"` to include gas-phase species. Result columns are species names rather than reactions.
 
 For the definition of TDRC, see the Surfprobe guide and [doi:10.1021/acscatal.7b00115](https://doi.org/10.1021/acscatal.7b00115).
 
 ```python
 import pandas as pd
 
-tdrc = pbr.axial_thermodynamic_drc()
+tdrc = pbr.local_thermodynamic_drc()
 
 # Plot against axial coordinate
 df_CH4 = pd.DataFrame(tdrc["rate_CH4"])
@@ -259,18 +255,18 @@ ax = df_CH4.plot(
     ylabel="TDRC (CH4 surface flux)",
 )
 ```
-![Axial thermodynamic DRC for CH4 surface flux](../assets/guides/pbr/axial_tdrc_CH4.png){ width="60%" }
+![Local thermodynamic DRC for CH4 surface flux](../assets/guides/pbr/local_tdrc_CH4.png){ width="60%" }
 
-#### Axial apparent reaction orders
+#### Local apparent reaction orders
 
-`PBR.axial_reaction_order(carrier_gas=...)` maps local apparent reaction orders along the bed the same way as axial DRC: one PBR run, then `Surfprobe.reaction_order()` at each axial station with frozen local composition from the 1D `molefracs` profile.
+`PBR.local_reaction_order(carrier_gas=...)` maps local apparent reaction orders along the bed the same way as local DRC: one PBR run, then `Surfprobe.reaction_order()` at each axial station with frozen local composition from the 1D `molefracs` profile.
 
 A named **carrier gas** (diluent) is required for mole-fraction exchange at fixed total pressure; it is excluded from the reported species (here `AR` from the inlet). See the [Surfprobe guide](surfprobe.md) for the definition.
 
 ```python
 import pandas as pd
 
-orders = pbr.axial_reaction_order(carrier_gas="AR")
+orders = pbr.local_reaction_order(carrier_gas="AR")
 
 df_CH4 = pd.DataFrame(orders["rate_CH4"])
 df_CH4 = df_CH4.set_index("z")
@@ -279,8 +275,10 @@ ax = df_CH4.plot(
     ylabel="Apparent reaction order (CH4 surface flux)",
 )
 ```
-![Axial apparent reaction orders for CH4 surface flux](../assets/guides/pbr/axial_reaction_order_CH4.png){ width="60%" }
+![Local apparent reaction orders for CH4 surface flux](../assets/guides/pbr/local_reaction_order_CH4.png){ width="60%" }
 
 ## Next
+
+See the [PBR driver reference](../driver/pbr.md) for parameters, outputs, and API details.
 
 For a temperature sweep and light-off curve with PBR, see [Light-off](light_off.md).

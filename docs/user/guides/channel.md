@@ -18,10 +18,6 @@ from detchem.channel import Channel, ChannelParameters
 3. Construct `Channel(...)` and call `.run()`.
 4. Inspect the returned `ChannelResult` (and any written output files).
 
-## Next
-
-See the [Channel driver reference](../driver/channel.md) for parameters, outputs, and API details.
-
 ## Run simulation
 
 ```python
@@ -207,9 +203,9 @@ df_channel_equil.plot(x=x, y=y, label=f'{y} (thermodyn. equil.)', ax=outflux_plo
 
 ### Sensitivities
 
-#### Axial DRC
+#### Local DRC
 
-`Channel.axial_kinetic_drc()` maps how kinetic degree of rate control of the surface mechanism varies along the channel.
+`Channel.local_kinetic_drc()` maps how kinetic degree of rate control of the surface mechanism varies along the channel.
 
 The gas phase conditions at the channel wall are extracted from a channel simulation. For each position the conditions are used to set up a local [`Surfprobe`](surfprobe.md) and evaluate `Surfprobe.kinetic_drc()`. The result is the kinetic DRC of each surface flux (e.g. `rate_CH4`) as a function of axial coordinate `z`.
 
@@ -218,7 +214,7 @@ For the definition of kinetic DRC, see the Surfprobe guide and [doi:10.1021/acsc
 ```python
 import pandas as pd
 
-drc = channel.axial_kinetic_drc()
+drc = channel.local_kinetic_drc()
 
 # Plot against axial coordinate
 df_CH4 = pd.DataFrame(drc["rate_CH4"])
@@ -230,18 +226,18 @@ ax = df_CH4.plot(
     ylabel="DRC (CH4 surface flux)",
 )
 ```
-![Axial kinetic DRC for CH4 surface flux](../assets/guides/channel/axial_drc_CH4.png){ width="60%" }
+![Local kinetic DRC for CH4 surface flux](../assets/guides/channel/local_drc_CH4.png){ width="60%" }
 
-#### Axial thermodynamic DRC
+#### Local thermodynamic DRC
 
-`Channel.axial_thermodynamic_drc()` maps thermodynamic degree of rate control along the channel the same way, calling `Surfprobe.thermodynamic_drc()` at each wall position. By default only adsorbates are perturbed (`mode="adsorbates"`); use `mode="all"` to include gas-phase species. Result columns are species names rather than reactions.
+`Channel.local_thermodynamic_drc()` maps thermodynamic degree of rate control along the channel the same way, calling `Surfprobe.thermodynamic_drc()` at each wall position. By default only adsorbates are perturbed (`mode="adsorbates"`); use `mode="all"` to include gas-phase species. Result columns are species names rather than reactions.
 
 For the definition of TDRC, see the Surfprobe guide and [doi:10.1021/acscatal.7b00115](https://doi.org/10.1021/acscatal.7b00115).
 
 ```python
 import pandas as pd
 
-tdrc = channel.axial_thermodynamic_drc()
+tdrc = channel.local_thermodynamic_drc()
 
 # Plot against axial coordinate
 df_CH4 = pd.DataFrame(tdrc["rate_CH4"])
@@ -253,13 +249,13 @@ ax = df_CH4.plot(
     ylabel="TDRC (CH4 surface flux)",
 )
 ```
-![Axial kinetic TDRC for CH4 surface flux](../assets/guides/channel/axial_tdrc_CH4.png){ width="60%" }
+![Local kinetic TDRC for CH4 surface flux](../assets/guides/channel/local_tdrc_CH4.png){ width="60%" }
 
 #### Integrated kinetic DRC
 
 `Channel.integrated_kinetic_drc()` maps kinetic degree of rate control along the channel using the mole-fraction change `Xin − X(z)` from `outflux` as the rate proxy.
 
-Unlike axial DRC (local Surfprobe at frozen wall composition), it **reruns the full channel** for each forward-reaction kinetic perturbation, so gas-phase feedback is included. Observable keys are gas species names (e.g. `"CO"`, `"CH4"`). The return shape matches axial DRC: `{species: {"z": array, reaction_eq: array, ...}}`.
+Unlike local DRC (Surfprobe at frozen wall composition), it **reruns the full channel** for each forward-reaction kinetic perturbation, so gas-phase feedback is included. Observable keys are gas species names (e.g. `"CO"`, `"CH4"`). The return shape matches local DRC: `{species: {"z": array, reaction_eq: array, ...}}`.
 
 ```python
 import pandas as pd
@@ -278,16 +274,16 @@ ax = df_CH4.plot(
 ```
 ![Integrated kinetic DRC for CH4](../assets/guides/channel/integrated_drc_CO.png){ width="60%" }
 
-#### Axial apparent reaction orders
+#### Local apparent reaction orders
 
-`Channel.axial_reaction_order(carrier_gas=...)` maps local apparent reaction orders along the channel wall the same way as axial DRC: one channel run, then `Surfprobe.reaction_order()` at each wall station with frozen local composition.
+`Channel.local_reaction_order(carrier_gas=...)` maps local apparent reaction orders along the channel wall the same way as local DRC: one channel run, then `Surfprobe.reaction_order()` at each wall station with frozen local composition.
 
 A named **carrier gas** (diluent) is required for mole-fraction exchange at fixed total pressure; it is excluded from the reported species (here `AR` from the inlet). See the [Surfprobe guide](surfprobe.md) for the definition.
 
 ```python
 import pandas as pd
 
-orders = channel.axial_reaction_order(carrier_gas="AR")
+orders = channel.local_reaction_order(carrier_gas="AR")
 
 df_CH4 = pd.DataFrame(orders["rate_CH4"])
 df_CH4 = df_CH4.set_index("z")
@@ -296,7 +292,7 @@ ax = df_CH4.plot(
     ylabel="Apparent reaction order (CH4 surface flux)",
 )
 ```
-![Axial apparent reaction orders for CH4 surface flux](../assets/guides/channel/axial_reaction_order_CH4.png){ width="60%" }
+![Local apparent reaction orders for CH4 surface flux](../assets/guides/channel/local_reaction_order_CH4.png){ width="60%" }
 
 ### Reaction path diagram
 
@@ -322,3 +318,7 @@ for element in ["O", "H"]:
 
 ![Oxygen reaction path diagram](../assets/guides/channel/o_reaction_path_diagram.png){ width="45%" }
 ![Hydrogen reaction path diagram](../assets/guides/channel/h_reaction_path_diagram.png){ width="45%" }
+
+## Next
+
+See the [Channel driver reference](../driver/channel.md) for parameters, outputs, and API details.

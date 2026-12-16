@@ -84,10 +84,10 @@ def _setup_methanation_pbr() -> PBR:
     )
 
 
-def test_axial_reaction_order():
+def test_local_reaction_order():
     pbr = _setup_methanation_pbr()
     n_z = 5
-    orders = pbr.axial_reaction_order(
+    orders = pbr.local_reaction_order(
         carrier_gas="AR",
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},

@@ -1,4 +1,4 @@
-"""DETCHEMPBR driver and TypedDict parameter schema.
+"""DETCHEMPBR driver.
 
 Prefer constructing parameters via TypedDict call syntax for IDE autocomplete::
 
@@ -17,30 +17,37 @@ Prefer constructing parameters via TypedDict call syntax for IDE autocomplete::
         species_database=species_db,
     )
 
-Canonical Python field names use underscores (``wall_temp``, ``gas_chem``, …).
-Section ``Fcat/geo`` is ``Fcat_geo`` in Python. DETCHEM aliases are applied at render.
-
-Note: do not enable ``from __future__ import annotations`` here — TypedDict
-needs runtime ``NotRequired`` forms for ``__optional_keys__``.
+Canonical Python field names match SCHEMA primary keys. DETCHEM spaced aliases
+are handled at render time if needed.
 """
 
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal
 
 import numpy as np
 
-from detchem.custom_types import SimulationResult, UnityFraction
+from detchem.custom_types import SimulationResult
 from detchem.drivers.DetchemDriver import MECHANISM_FILE_NAME, DetchemDriver, RunDriverArgs
 from detchem.drivers.Equil import Equil, EquilParameters, EquilResult
+from detchem.drivers.PBR.PBROutput import PBROutput
+from detchem.drivers.PBR.PBRParameters import (
+    PBRGeometry,
+    PBRInitial,
+    PBROutputParams,
+    PBRParameters,
+    PBRProcess,
+    PBRSection,
+    PBRSolver,
+    PBRWall,
+    TProfilePoint,
+)
 from detchem.drivers.PBR.render_pbr import parameters_to_application_nodes
 from detchem.drivers.shared.render_surface_model import ensure_default_surface_model
 from detchem.drivers.shared.surface_model import (
     ChemsurfParams,
     SurfaceModelParameters,
 )
-from detchem.drivers.utils.OutputResources import OutputResources
 from detchem.drivers.utils.run_multiple import run_multiple
 from detchem.lib.detchem_node import stringify_detchem_node
-from detchem.lib.parse_csv import IParsedCSV, ParseCSVParams, ParseCSVParamsWithPath
 from detchem.sensitivities.degree_of_rate_control import (
     _DELTA_H,
     _RELATIVE_PERTURBATION,
@@ -49,227 +56,7 @@ from detchem.sensitivities.reaction_order import (
     _RELATIVE_PERTURBATION as _REACTION_ORDER_RELATIVE_PERTURBATION,
 )
 
-
-class PBROutput(OutputResources):
-    """Load DETCHEMPBR Tecplot ``.plt`` outputs (fileNr default 1 → ``00001``)."""
-
-    csv_definitions: dict[str, ParseCSVParams] = {
-        "PBR-molefracs00001.plt": {
-            "delimiter": r"\s+",
-            "skiprows": [0, 1],
-        },
-        "PBR-massfracs00001.plt": {
-            "delimiter": r"\s+",
-            "skiprows": [0, 1],
-        },
-        "PBR-coverages00001.plt": {
-            "delimiter": r"\s+",
-            # TITLE/VARIABLES preamble + ZONE line (header is the VARIABLES list).
-            "skiprows": [0, 1, 2, 4],
-        },
-        "PBR-transfer-coeff00001.plt": {
-            "delimiter": r"\s+",
-            "skiprows": [0, 1],
-        },
-        "PBR-flow-number00001.plt": {
-            "delimiter": r"\s+",
-            "skiprows": [0, 1],
-        },
-        "PBR-concentrations00001.plt": {
-            "delimiter": r"\s+",
-            "skiprows": [0, 1],
-        },
-    }
-
-    def _plt(self, key: str) -> IParsedCSV:
-        parse_csv_definition: ParseCSVParamsWithPath = self._add_path_csv_definition(
-            key, self.csv_definitions[key]
-        )
-        return self._load_csv(key, parse_csv_definition)
-
-    @property
-    def molefracs(self) -> IParsedCSV:
-        return self._plt("PBR-molefracs00001.plt")
-
-    @property
-    def massfracs(self) -> IParsedCSV:
-        return self._plt("PBR-massfracs00001.plt")
-
-    @property
-    def coverages(self) -> IParsedCSV:
-        return self._plt("PBR-coverages00001.plt")
-
-    @property
-    def transfer_coeff(self) -> IParsedCSV:
-        return self._plt("PBR-transfer-coeff00001.plt")
-
-    @property
-    def flow_number(self) -> IParsedCSV:
-        return self._plt("PBR-flow-number00001.plt")
-
-    @property
-    def concentrations(self) -> IParsedCSV:
-        return self._plt("PBR-concentrations00001.plt")
-
-    @property
-    def conversion(self) -> IParsedCSV:
-        """Species conversion along the bed from molar flows ``fdot * X``.
-
-        Uses the 1D ``PBR-molefracs`` profile (no radial integration). For each
-        mole-fraction column ``X*``::
-
-            n_dot(z) = fdot(z) * X(z)
-            conversion(z) = 1 - n_dot(z) / n_dot(z_in)
-
-        Inlet is the first axial station. Species with zero inlet molar flow are
-        reported as ``0.0``.
-        """
-        molefracs = self.molefracs
-        if molefracs is None:
-            raise ValueError("molefracs CSV not loaded; cannot compute conversion.")
-        if "fdot" not in molefracs.dtype.names:
-            raise ValueError("molefracs has no 'fdot' column; cannot compute conversion.")
-
-        species_columns = [col for col in molefracs.dtype.names if col.startswith("X")]
-        if not species_columns:
-            raise ValueError("molefracs has no species columns; cannot compute conversion.")
-
-        dtype = np.dtype([("z", np.float64)] + [(spec, np.float64) for spec in species_columns])
-        result = np.empty(len(molefracs), dtype=dtype)
-        result["z"] = molefracs["z"]
-
-        fdot = np.asarray(molefracs["fdot"], dtype=float)
-        fdot_in = float(fdot[0])
-
-        for col in species_columns:
-            x = np.asarray(molefracs[col], dtype=float)
-            n_dot_in = fdot_in * float(x[0])
-            if n_dot_in == 0.0:
-                result[col] = 0.0
-            else:
-                result[col] = 1.0 - (fdot * x) / n_dot_in
-
-        return result
-
-    def __repr__(self) -> str:
-        return f"PBROutput(cwd={self.cwd!r})"
-
-
 type PBRResult = SimulationResult[PBROutput]
-
-
-class PBRSection(TypedDict):
-    """Maps to one ``<SECTION>`` under ``<GEOMETRY>``."""
-
-    length: float | str
-    wall_temp: NotRequired[float | str]
-    ignition_temp: NotRequired[float | str]
-    gas_chem: NotRequired[bool]
-    surf_chem: NotRequired[bool]
-    mechID: NotRequired[int]
-    particle_geometry: NotRequired[str]
-    Fcat_geo: NotRequired[float | str]
-    particle_diameter: NotRequired[float | str]
-    particle_length: NotRequired[float | str]
-    porosity: NotRequired[float | str]
-    particle_therm_conductivity: NotRequired[float | str]
-    area_to_volume_ratio: NotRequired[float | str]
-    pressure_drop_method: NotRequired[int]
-    emissivity: NotRequired[float | str]
-
-
-class PBRWall(TypedDict):
-    """Maps to ``<WALL>`` under ``<GEOMETRY>``."""
-
-    wall_thickness: NotRequired[float | str]
-    thermal_conductivity_wall: NotRequired[float | str]
-    heat_trans_coeff_outside: NotRequired[float | str]
-    overall_heat_trans_coeff: NotRequired[float | str]
-    heat_flux: NotRequired[float | str]
-    jacket_diameter: NotRequired[float | str]
-    wall_nusselt_number_method: NotRequired[int]
-    fluid_solid_transfer_cal_method: NotRequired[int]
-    radial_solid_cal_method: NotRequired[int]
-    radial_fluid_cal_method: NotRequired[int]
-    Biot_number_cal_method: NotRequired[int]
-    Overall_U_cal_method: NotRequired[int]
-    plug_wall_heat_trans_method: NotRequired[int]
-
-
-class PBRGeometry(TypedDict):
-    """Maps to ``<GEOMETRY>``."""
-
-    reactor: NotRequired[str]
-    radius: NotRequired[float | str]
-    second_dimension: NotRequired[float | str]
-    sections: list[PBRSection]
-    wall: NotRequired[PBRWall]
-
-
-class PBRInitial(TypedDict):
-    """Maps to ``<INITIAL>``."""
-
-    T: float | str
-    velocity: float | str
-    P: NotRequired[float | str]
-    molefracs: NotRequired[UnityFraction]
-    massfracs: NotRequired[UnityFraction]
-
-
-class PBRProcess(TypedDict):
-    """Maps to ``<PROCESS>``."""
-
-    isothermal: NotRequired[bool]
-    adiabatic: NotRequired[bool]
-    mass_transfer: NotRequired[bool]
-    cov_relax: NotRequired[float | str]
-    pseudo_homogeneous: NotRequired[bool]
-    T_solid_balance: NotRequired[bool]
-    continuity_eq: NotRequired[bool]
-    axial_T_profile: NotRequired[bool]
-    shell_side_energy_equation: NotRequired[bool]
-    surf_units_mol_m3_sec: NotRequired[bool]
-    pressure_drop_eq: NotRequired[bool]
-    real_gas: NotRequired[bool]
-
-
-class PBRSolver(TypedDict):
-    """Maps to ``<SOLVER>``."""
-
-    atol: NotRequired[float | str]
-    rtol: NotRequired[float | str]
-    h: NotRequired[float | str]
-    hmax: NotRequired[float | str]
-    max_iter: NotRequired[float | str]
-    IPos: NotRequired[int]
-
-
-class PBROutputParams(TypedDict):
-    """Maps to ``<OUTPUT>``."""
-
-    fileNr: NotRequired[int]
-    dz_out: NotRequired[float | str]
-    write_molefractions: NotRequired[bool]
-    write_massfractions: NotRequired[bool]
-    write_coverages: NotRequired[bool]
-    write_concentrations: NotRequired[bool]
-    write_transfer_coeff: NotRequired[bool]
-    write_flow_number: NotRequired[bool]
-
-
-type TProfilePoint = list[float]
-
-
-class PBRParameters(TypedDict):
-    """Python model of ``pbr.inp`` application sections."""
-
-    geometry: PBRGeometry
-    initial: PBRInitial
-    process: NotRequired[PBRProcess]
-    t_profile: NotRequired[list[TProfilePoint]]
-    solver: NotRequired[PBRSolver]
-    output: NotRequired[PBROutputParams]
-    surface_model: NotRequired[SurfaceModelParameters]
 
 
 class PBR(DetchemDriver[PBRParameters, PBROutput]):
@@ -302,7 +89,7 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
         )
         return "pbr.inp", content
 
-    def _axial_surfprobe_drc(
+    def _local_surfprobe_drc(
         self,
         kind: Literal["kinetic", "thermodynamic"],
         number_of_axial_positions: int,
@@ -374,27 +161,27 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
             for rate_key, rows in rate_rows.items()
         }
 
-    def axial_kinetic_drc(
+    def local_kinetic_drc(
         self,
         number_of_axial_positions: int = 100,
         relative_perturbation: float = _RELATIVE_PERTURBATION,
         run_driver_args: RunDriverArgs | None = None,
     ) -> dict[str, dict[str, np.ndarray]]:
-        return self._axial_surfprobe_drc(
+        return self._local_surfprobe_drc(
             "kinetic",
             number_of_axial_positions,
             run_driver_args=run_driver_args,
             relative_perturbation=relative_perturbation,
         )
 
-    def axial_thermodynamic_drc(
+    def local_thermodynamic_drc(
         self,
         number_of_axial_positions: int = 100,
         mode: Literal["adsorbates", "all"] = "adsorbates",
         absolute_perturbation: float = _DELTA_H,
         run_driver_args: RunDriverArgs | None = None,
     ) -> dict[str, dict[str, np.ndarray]]:
-        return self._axial_surfprobe_drc(
+        return self._local_surfprobe_drc(
             "thermodynamic",
             number_of_axial_positions,
             run_driver_args=run_driver_args,
@@ -402,7 +189,7 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
             absolute_perturbation=absolute_perturbation,
         )
 
-    def axial_reaction_order(
+    def local_reaction_order(
         self,
         carrier_gas: str,
         number_of_axial_positions: int = 100,
@@ -536,3 +323,21 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
             for equil in equil_instances:
                 equil.cleanup()
         return result
+
+
+__all__ = [
+    "ChemsurfParams",
+    "PBR",
+    "PBRGeometry",
+    "PBRInitial",
+    "PBROutput",
+    "PBROutputParams",
+    "PBRParameters",
+    "PBRProcess",
+    "PBRResult",
+    "PBRSection",
+    "PBRSolver",
+    "PBRWall",
+    "SurfaceModelParameters",
+    "TProfilePoint",
+]

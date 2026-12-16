@@ -1,0 +1,342 @@
+Chapter 10
+
+DETCHEMCSTR
+10.1
+
+Introduction
+
+The program DETCHEMCSTR simulates the behavior of the continuous stirred tank reactor (CSTR) under different temperature conditions for applications involving gasses. The code is designed to simulate homogeneous
+gas-phase and heterogeneous surface reactions in a CSTR.
+
+10.1.1
+
+Governing equations
+A
+V̇in
+V̇out
+ṡk +
+ck,in −
+ck
+V
+V
+V
+
+dck
+dt
+dck
+dt
+dH
+dt
+
+=
+
+ω̇k +
+
+=
+
+α ṡk surface species
+X
+
+hk (T in )ck,in V̇in − hk (T )ck V̇out
+
+V̇out
+
+=
+
+=
+
+gas-phase species
+
+(10.1)
+(10.2)
+(10.3)
+
+k
+
+T out M̄in
+V̇in
+T in M̄out
+
+(10.4)
+
+In the above equation ω̇k , ṡk , A, V, V̇in , V̇out , α, T out , T in , M̄in , M̄out , hin , and h represent the gas-phase reaction
+rate, surface reaction rate, surface area, reactor volume, inlet flow, outlet flow, coverage relaxation factor, outlet
+temperature, inlet temperature, mean inlet molar mass, mean outlet molar mass, enthalpy at inlet and enthalpy
+at outlet respectively.
+
+10.1.2
+
+Solution
+
+In DETCHEMCSTR the standard implicit code LIMEX is used to solve the coupled governing equations. The
+temperature solution in cstr code offers isothermal and non-isothermal adiabatic conditions in a continuous
+stirred tank reactor.
+
+10.2
+
+User Input
+
+Before running DETCHEMCSTR the user must prepare an input file cstr.inp. An example is shown below.
+{include species.inp}
+{include mech.inp}
+<SURFACE-MODEL>
+<CHEMSURF>
+time=1.
+</CHEMSURF>
+</SURFACE-MODEL>
+<CSTR>
+<INITIAL>
+T = 1200
+
+# surface integration time for steady state
+
+# reactor temperature in K
+
+81
+
+CHAPTER 10. DETCHEMCSTR
+
+82
+<MOLEFRAC>
+NO2
+0.1
+N2
+*
+</MOLEFRAC>
+</INITIAL>
+<INLET>
+T = 1200
+<MOLEFRAC>
+NO2
+0.1
+N2
+*
+</MOLEFRAC>
+Vflux = 0.01
+</INLET>
+
+# species name and mole fraction
+# balance mole fraction
+
+# inlet temperature in K
+# inlet mole fraction
+
+# inlet flux in mˆ3/s
+
+p/Pa= 100000
+time=100
+
+# pressure in Pa
+# integration time
+
+volume = 1
+surface = 1
+
+# reactor volume in mˆ3
+# catalytic surface in mˆ2
+
+isothermal=n
+
+# isothermal=y: T=const,
+# isothermal=n: solve enthalpy equation
+# number of output file
+# minimum output step size
+
+fileNr=1
+dt_out=0.05
+ini_surf=n
+
+# find steady-state surface coverages
+# integration starts
+
+before
+
+</CSTR>
+
+The file cstr.inp starts with the species and mechanism definition section, that can appear directly in the
+input file or can be included from external input files. In addition the files thermdata and moldata must be
+located in the executing directory. Alternatively, the pre-processed input file detchem.inp can be included.
+The options within the <CSTR> tag are as follows.
+<INITIAL>
+initial conditions
+<INLET>
+inlet conditions
+p=d or
+pressure=d
+pressure [Pa] (default: 100000 Pa)
+time=d
+integration time [s]
+volume=d
+reactor volume [m3 ] (default: 1)
+surface=d=d or
+catalytic surface area [m2 ]
+surface area=d
+isothermal=b
+isothermal (yes) or adiabatic (no) conditions (default: no)
+dT/s=d
+linear temperature gradient (per second) for TPD simulations
+dT/min=d
+linear temperature gradient (per minute) for TPD simulations
+cov relax=d
+under relaxation factor for surface coverages (default: 1)
+ini surf=b
+call CHEMSURF for initial coverages (yes) or use default (no) (default:
+no)
+thermal coverage contribution=b consider surface species in heat balance equation –
+requires reliable thermodynamic data (default: no)
+fileNr=i
+file number for output, e.g. cstr001.plt (default: 1)
+dt out=d
+minimum step size for output [s] (default: none)
+atol=d
+absolute tolerances for concentrations [mol/mˆ3] (default: 1e-12)
+rtol=d
+relative tolerances for concentrations (default: 1e-6)
+h=d
+initial integration step size [s] (default: 1e-10)
+<CASCADE>
+optional division of the reactor into series of tank reactors
+The subsection <INITIAL> may contain:
+T=d or
+temperature=d
+temperature [K]
+<MOLEFRAC> gas-phase mole fractions
+<MASSFRAC> gas-phase mass fractions
+<COVERAGE> surface coverages (default: coverages from <SPECIES> section)
+and the subsection <INLET>:
+T=d or
+temperature=d
+temperature [K]
+<MOLEFRAC> gas-phase mole fractions
+<MASSFRAC> gas-phase mass fractions
+Vflux=d or
+inlet volume flux (at current T,p) [m3 /s]
+volume flux=d
+
+10.3. OUTPUT
+
+10.2.1
+
+83
+
+CSTR cascade
+
+The CSTR can also be divided into a series of tank reactors. Use the option <CASCADE> to define the number
+of reactors and their aspect ratio.
+<CSTR>
+...
+<CASCADE>
+nsect = 10 # number of sections
+aspect = 1 # size factor of consecutive reactors (optional)
+reset_coverage = no # switch to yes in case of storage reactions
+# to start each section with same conditions
+</CASCADE>
+...
+</CSTR>
+
+With this option, the simulation is run completely for each section. The outlet of one section becomes the
+inlet of the next one. By default, all sections have the same size (aspect = 1). However, this can be changed.
+If the reactors at the beginning of the series shall have smaller volume, you can set an aspect ratio greater than 1,
+i. e. an aspect ratio of 1.1 means that reactor volume of consecutive reactors increases by 10will be the volume
+given in the input file.
+Using this option, the program will produce an output file cstr***.plt for each section, always starting with
+number 1. An additional file cascade.txt is written, which lists the sections and their cumulative volume fraction
+of the reactor. This file can be used to translate the tank-in-series simulation into a plug-flow simulation.
+
+10.2.2
+
+User-defined volume function
+
+Instead of declaring a constant volume of the reactor, the user may also provide a user-defined function to
+calculate the volume. The procedure is similar to the declaration of user-defined rate laws as described in
+section 3.7. Replace the definition of a constant volume by a formula declaration section <UDF> and then refer
+to the user-defined variable name by UDF:volume. The calculated value must be in SI units, i. e. in m3 . For
+example
+<CSTR>
+...
+<UDF>
+V = 0.001 + 0.0002 * sin(6.2831853 * t / 60)
+</UDF>
+UDF:volume = V
+...
+</CSTR>
+
+This will change the volume of the reactor between 0.8 and 1.2 liters periodically with a period of one
+minute. The calculation of the user-defined volume can constist of more than one line. Thus it is possible to do
+more complex calculations using intermediate variables. The default variables are t for time, T for temperature,
+p for pressure, and theta +surface species name for coverages.
+
+10.3
+
+Output
+
+10.3.1
+
+Screen output
+
+On screen the integration progress is monitored. The values in the two columns displayed stand for time and
+temperature.
+************************************************************************
+****
+DETCHEM CSTR
+****
+****
+S. Tischer, O. Deutschmann
+****
+****
+VERSION 2.10.235 ** 2026-04-23
+****
+************************************************************************
+0.00E+00
+1200.0
+5.05E-02
+1102.0
+1.03E-01
+1083.0
+...
+100.00
+1040.5
+CSTR finished successfully
+
+CHAPTER 10. DETCHEMCSTR
+
+84
+
+10.3.2 cstr***.plt
+DETCHEMCSTR produces one output file cstr***.plt. The output file is in TECPLOT format. TECPLOT will
+create a line graph upon loading the file cstr***.plt. Nevertheless, this format also allows for easy import
+into spreadsheet programs like Microsoft Excel. The variables in the file are: time, temperature, species mole
+fractions (prefixed with X), and species mass fractions (prefixed with Y).
+
+10.3.3
+
+Examples
+
+There is one example supplied along with the installation. The example directory contains the following files:
+cstr.inp, species.inp, mech.inp, a gas-phase mechanism noo2m, thermdata, moldata, and a script file go.
+The script file go may be used for convenience to call the executable and run the program. It requires a
+system variable DETCHEM DIR that contains the path to the DETCHEM root directory. Depending on your
+system you can set this variable by either of these commands
+export DETCHEM_DIR=˜/myDirectory/DETCHEM
+or
+setenv DETCHEM_DIR ˜/myDirectory/DETCHEM
+
+10.4
+
+Setting up a problem
+
+It is recommended to create new problems in separate directories. The directories can be created anywhere the
+user wishes them to be. The created directory, which becomes your working directory must contain all the input
+files mentioned in the above section. The user can copy these files from the example directory to the working
+directory and make necessary changes.
+
+10.5
+
+Running the tool
+
+There are several ways to call the executable:
+• Using the go script from the example directory. The user needs to define the system variable DETCHEM DIR.
+• Add the ($DETCHEM DIR)/bin directory to your system path and call batch.
+• Create a symbolic link to the executable ($DETCHEM DIR)/bin/batch and call ./batch.
+The latter option does not require setting of system variables and is therefore less system specific.
+

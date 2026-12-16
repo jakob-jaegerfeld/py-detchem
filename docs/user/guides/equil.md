@@ -18,10 +18,6 @@ from detchem.equil import Equil, EquilParameters
 3. Construct `Equil(...)` and call `.run()`.
 4. Inspect the returned `EquilResult` (and any written output files).
 
-## Next
-
-See the [Equil driver reference](../driver/equil.md) for parameters, outputs, and API details.
-
 ## Run simulation
 
 Equil needs thermodynamics only (no kinetic mechanism). A packaged surface mechanism is a convenient way to get a ready-made `SpeciesDatabase`:
@@ -94,3 +90,7 @@ equil_plot = df.plot(
 )
 ```
 ![Equilibrium mole fractions vs temperature](../assets/guides/equil/equil_molefracs.png){ width="60%" }
+
+## Next
+
+See the [Equil driver reference](../driver/equil.md) for parameters, outputs, and API details.

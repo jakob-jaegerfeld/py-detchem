@@ -8,10 +8,10 @@ alwaysApply: false
 
 ## Reference and layout
 
-- Mirror `src/detchem/drivers/Channel/`: `*Driver.py` (TypedDicts + class), `render_*.py`, `__init__.py`, `__tests__/`.
-- Subclass `DetchemDriver`; set `binary_name` and `parameters_type`.
+- Mirror `src/detchem/drivers/Channel/` / `Cstr/`: `*Parameters.py` (TypedDicts), `*Output.py` (`OutputResources` subclass), `*Driver.py` (driver class + result alias), `render_*.py`, `__init__.py` (re-exports), `__tests__/`.
+- Subclass `DetchemDriver`; set `binary_name`, `parameters_type`, and `output_resources_class`.
 - Render with `DetchemNode` + `stringify_detchem_node` (see `render_channel.py`). Shared chemistry files stay on the base class.
-- Prefer TypedDict call syntax for parameters; do **not** enable `from __future__ import annotations` in TypedDict driver modules.
+- Prefer TypedDict call syntax for parameters; do **not** enable `from __future__ import annotations` in `*Parameters.py` modules.
 - Shared `<SURFACE-MODEL>` TypedDicts and renderer live in `src/detchem/drivers/shared/` (`surface_model.py`, `render_surface_model.py`). Import those; do **not** redefine `SurfaceModelParameters` / `ChemsurfParams` / washcoat types per driver. Call `ensure_default_surface_model` from `_render_application_file` when surface chemistry warrants a default CHEMSURF block.
 
 ## Sources of truth

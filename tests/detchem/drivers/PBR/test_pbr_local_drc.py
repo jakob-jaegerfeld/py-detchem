@@ -85,7 +85,7 @@ def _setup_methanation_pbr() -> PBR:
     )
 
 
-def _assert_axial_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> None:
+def _assert_local_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> None:
     assert drc, "expected non-empty DRC result"
     any_finite = False
     for rate_key, columns in drc.items():
@@ -102,23 +102,23 @@ def _assert_axial_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> 
     assert any_finite, "no finite DRC values for any rate"
 
 
-def test_axial_kinetic_drc():
+def test_local_kinetic_drc():
     pbr = _setup_methanation_pbr()
     n_z = 2
-    drc = pbr.axial_kinetic_drc(
+    drc = pbr.local_kinetic_drc(
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},
     )
     pbr.cleanup()
-    _assert_axial_drc_shape(drc, n_z)
+    _assert_local_drc_shape(drc, n_z)
 
 
-def test_axial_thermodynamic_drc():
+def test_local_thermodynamic_drc():
     pbr = _setup_methanation_pbr()
     n_z = 2
-    drc = pbr.axial_thermodynamic_drc(
+    drc = pbr.local_thermodynamic_drc(
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},
     )
     pbr.cleanup()
-    _assert_axial_drc_shape(drc, n_z)
+    _assert_local_drc_shape(drc, n_z)

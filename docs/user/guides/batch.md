@@ -18,10 +18,6 @@ from detchem.batch import Batch, BatchParameters
 3. Construct `Batch(...)` and call `.run()`.
 4. Inspect the returned `BatchResult` (and any written output files).
 
-## Next
-
-See the [Batch driver reference](../driver/batch.md) for parameters, outputs, and API details.
-
 ## Run simulation
 
 ```python
@@ -137,8 +133,9 @@ Requires `mole=y` and `mole_fraction=y` in `<OUTPUT>`. Result columns are bare g
 
 ### Thermodynamic equilibrium
 
-`Batch.equil()` samples `mole_fractions` along `time`, runs an [Equil](equil.md) simulation at each point
-with the same held properties as the Batch reactor mode, and returns a structured array with `time` as the first column plus the usual equil fields:
+`Batch.equil()` samples `mole_fractions` along `time` and runs an [Equil](equil.md) simulation for each samples time with the conditions (temperature, pressure, mole fractions) present at that time.
+The `.equil()` function returns a structured array with `time` as the first column plus the usual equil fields.
+The constraints for the Equil simulation are inferred from the type of Batch simulation
 
 | Batch mode | Equil `const` |
 | --- | --- |
@@ -148,7 +145,7 @@ with the same held properties as the Batch reactor mode, and returns a structure
 | `P_PROFILE` + `CONST_QUANTITY` | `H`, `p` |
 
 Local `T`, `p` / `V`, and mole fractions come from each sampled row (`T` is the Equil initial temperature when holding `H`). Batch `const_quantity` `H` or `Q` both map to Equil `H`.
-These results can be compared against the Batch trajectory to see how far from thermodynamic equilibrium a kinetically controlled process might be.
+These results can be compared against the regular Batch results to see how far from thermodynamic equilibrium a kinetically controlled process might be.
 
 ```python
 import pandas as pd
@@ -169,3 +166,7 @@ molefracs_plot = df_x.plot(
 df_batch_equil.plot(x=x, y=y, label=f"{y} (thermodyn. equil.)", ax=molefracs_plot)
 ```
 ![Kinetic mole fractions vs thermodynamic equilibrium for CO](../assets/guides/batch/equil.png){ width="60%" }
+
+## Next
+
+See the [Batch driver reference](../driver/batch.md) for parameters, outputs, and API details.

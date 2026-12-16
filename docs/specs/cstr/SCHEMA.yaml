@@ -1,0 +1,327 @@
+# Machine-readable contract for DETCHEMCSTR.
+# Derived from INPUT.md / OUTPUT.md / EXAMPLE.md (+ examples/cstr/** when present).
+# Truth order on conflict: examples > manual (see notes).
+#
+# Conventions (aligned with batch/channel SCHEMA.yaml):
+# - Bool defaults are YAML true/false (DETCHEM y/n is a render concern).
+# - Primary keys prefer underscore spellings; spaced manual forms are aliases.
+# - coverage: both | manual_only | example_only on every input key/block.
+# - output.files use name + pattern (+ example when known); enabled_by is a
+#   member name, "always", or null.
+
+binary: cstr
+application_file: cstr.inp
+root_tag: CSTR
+
+notes:
+  - "No working DETCHEM install corpus was available when this schema was first authored; keys exercised by docs/specs/cstr/EXAMPLE.md and examples/cstr/manual_example are coverage: both / example_only as appropriate. Remaining keys stay manual_only until real outputs land."
+  - "Prefer underscore member forms (`ini_surf`, `cov_relax`, `thermal_coverage_contribution`, `dt_out`, `reset_coverage`) over spaced manual spellings. Spaced forms are aliases only."
+  - "Manual default for isothermal is no (adiabatic enthalpy equation). Bool defaults recorded as true/false."
+  - "py-detchem CstrOutput loaders assume fileNr=1 → cstr001.plt (and cstrNNN.plt discovery under CASCADE)."
+  - "UDF volume (`<UDF>` + `UDF:volume`) is documented but not rendered by the Python driver yet."
+
+# ---------------------------------------------------------------------------
+# Preamble (before <CSTR>)
+# ---------------------------------------------------------------------------
+preamble:
+  include:
+    form: "{include <file>}"
+    coverage: both
+    seen_in:
+      - docs/specs/cstr/EXAMPLE.md
+      - examples/cstr/manual_example
+  SURFACE-MODEL:
+    coverage: both
+    seen_in:
+      - docs/specs/cstr/EXAMPLE.md
+      - examples/cstr/manual_example
+    keys:
+      CHEMSURF:
+        time: { type: float, coverage: both }
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+
+input:
+  CSTR:
+    required: true
+    coverage: both
+    keys:
+      p/Pa:
+        type: float
+        required: false
+        default: 100000
+        aliases: [p, pressure]
+        unit: Pa
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+
+      time:
+        type: float
+        required: true
+        default: null
+        aliases: []
+        unit: s
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+
+      volume:
+        type: float
+        required: false
+        default: 1
+        aliases: []
+        unit: m3
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        notes: "Constant reactor volume; mutually exclusive in practice with UDF:volume."
+
+      surface:
+        type: float
+        required: false
+        default: null
+        aliases: ["surface area"]
+        unit: m2
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+
+      isothermal:
+        type: bool
+        required: false
+        default: false
+        aliases: []
+        unit: null
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        notes: "true = T const; false = solve enthalpy (adiabatic)."
+
+      dT/s:
+        type: float
+        required: false
+        default: null
+        aliases: []
+        unit: K/s
+        coverage: manual_only
+        notes: "Linear T ramp for TPD (per second)."
+
+      dT/min:
+        type: float
+        required: false
+        default: null
+        aliases: []
+        unit: K/min
+        coverage: manual_only
+        notes: "Linear T ramp for TPD (per minute)."
+
+      cov_relax:
+        type: float
+        required: false
+        default: 1
+        aliases: ["cov relax"]
+        unit: null
+        coverage: manual_only
+
+      ini_surf:
+        type: bool
+        required: false
+        default: false
+        aliases: ["ini surf"]
+        unit: null
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+
+      thermal_coverage_contribution:
+        type: bool
+        required: false
+        default: false
+        aliases: ["thermal coverage contribution"]
+        unit: null
+        coverage: manual_only
+        notes: "Include surface species in heat balance; needs reliable surface thermo."
+
+      fileNr:
+        type: int
+        required: false
+        default: 1
+        aliases: []
+        unit: null
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+
+      dt_out:
+        type: float
+        required: false
+        default: null
+        aliases: ["dt out"]
+        unit: s
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        notes: "Default none: write every integration step."
+
+      atol:
+        type: float
+        required: false
+        default: 1.0e-12
+        aliases: []
+        unit: mol/m3
+        coverage: manual_only
+
+      rtol:
+        type: float
+        required: false
+        default: 1.0e-6
+        aliases: []
+        unit: null
+        coverage: manual_only
+
+      h:
+        type: float
+        required: false
+        default: 1.0e-10
+        aliases: []
+        unit: s
+        coverage: manual_only
+
+      UDF:volume:
+        type: string
+        required: false
+        default: null
+        aliases: []
+        unit: null
+        coverage: manual_only
+        notes: "Name of UDF worksheet variable for volume [m3]; replaces constant volume."
+
+    children:
+      INITIAL:
+        required: true
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        keys:
+          T:
+            type: float
+            required: true
+            default: null
+            aliases: [temperature]
+            unit: K
+            coverage: both
+            seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        children:
+          MOLEFRAC:
+            required: false
+            form: species_value_lines
+            allows_balance: "*"
+            coverage: both
+            seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+            notes: "Mutually exclusive with MASSFRAC in practice."
+            keys: {}
+          MASSFRAC:
+            required: false
+            form: species_value_lines
+            coverage: manual_only
+            keys: {}
+          COVERAGE:
+            required: false
+            form: species_value_lines
+            coverage: manual_only
+            notes: "Default coverages from SPECIES if omitted."
+            keys: {}
+
+      INLET:
+        required: true
+        coverage: both
+        seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+        keys:
+          T:
+            type: float
+            required: true
+            default: null
+            aliases: [temperature]
+            unit: K
+            coverage: both
+            seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+          Vflux:
+            type: float
+            required: true
+            default: null
+            aliases: ["volume flux", volume_flux]
+            unit: m3/s
+            coverage: both
+            seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+            notes: "Inlet volume flux at current T, p."
+        children:
+          MOLEFRAC:
+            required: false
+            form: species_value_lines
+            allows_balance: "*"
+            coverage: both
+            seen_in: [docs/specs/cstr/EXAMPLE.md, examples/cstr/manual_example]
+            keys: {}
+          MASSFRAC:
+            required: false
+            form: species_value_lines
+            coverage: manual_only
+            keys: {}
+
+      CASCADE:
+        required: false
+        coverage: manual_only
+        notes: "Tank-in-series; one cstr***.plt per section + cascade.txt."
+        keys:
+          nsect:
+            type: int
+            required: true
+            default: null
+            aliases: []
+            unit: null
+            coverage: manual_only
+          aspect:
+            type: float
+            required: false
+            default: 1
+            aliases: []
+            unit: null
+            coverage: manual_only
+            notes: "Size factor of consecutive reactors; 1 = equal volumes."
+          reset_coverage:
+            type: bool
+            required: false
+            default: false
+            aliases: []
+            unit: null
+            coverage: manual_only
+
+      UDF:
+        required: false
+        form: worksheet_lines
+        coverage: manual_only
+        notes: "User-defined volume formulas; pair with UDF:volume member."
+        keys: {}
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+output:
+  files:
+    - name: cstr_plt
+      pattern: "cstr***.plt"
+      example: cstr001.plt
+      enabled_by: always
+      notes: "Tecplot: time, temperature, X* mole fractions, Y* mass fractions."
+    - name: cascade_txt
+      pattern: cascade.txt
+      example: cascade.txt
+      enabled_by: CASCADE
+      notes: "Section list + cumulative volume fraction."
+
+  plt_layout:
+    format: tecplot
+    columns:
+      - time
+      - temperature
+      - "X<species> (mole fractions)"
+      - "Y<species> (mass fractions)"
+
+  screen:
+    columns: [time, temperature]
+    finished_message: "CSTR finished successfully"

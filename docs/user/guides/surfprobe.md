@@ -18,10 +18,6 @@ from detchem.surfprobe import Surfprobe, SurfprobeParameters
 3. Construct `Surfprobe(...)` and call `.run()`.
 4. Inspect the returned `SurfprobeResult` (and any written output files).
 
-## Next
-
-See the [Surfprobe driver reference](../driver/surfprobe.md) for parameters, outputs, and API details.
-
 ## Run simulation
 
 ```python
@@ -124,6 +120,15 @@ df_orders = pd.DataFrame(orders)
 df_orders.head()
 ```
 
+```text title="Output"
+     rate_CH4  rate_O2   rate_CO  rate_CO2   rate_H2  rate_H2O  rate_AR  rate_N2  
+CO  -0.586580      NaN -0.418764 -0.107182 -0.691481 -1.146186      NaN      NaN
+H2   0.917540      NaN  0.755393  0.454339  1.018894  1.458232      NaN      NaN
+CH4 -0.000049      NaN -0.000049 -0.000043 -0.000050 -0.000053      NaN      NaN
+H2O -0.037936      NaN  0.025116  0.142185 -0.077349 -0.248192      NaN      NaN
+CO2 -0.004990      NaN -0.013433 -0.029101  0.000285  0.023154      NaN      NaN
+```
+
 ### Parameter sweeps
 
 To calculate the (T)DRC at different conditions, create a new `Surfprobe` for each set of parameters (here temperature) and gather the results.
@@ -176,3 +181,7 @@ plt.show()
 
 ![Kinetic DRC of rate_CH4 versus temperature](../assets/guides/surfprobe/drc_rate_CH4_vs_T.png){ width="49%" }
 ![Themodynamic DRC of rate_CH4 versus temperature](../assets/guides/surfprobe/tdrc_rate_CH4_vs_T.png){ width="49%" }
+
+## Next
+
+See the [Surfprobe driver reference](../driver/surfprobe.md) for parameters, outputs, and API details.

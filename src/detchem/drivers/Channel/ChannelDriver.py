@@ -121,7 +121,7 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
                         f"not in surface mechanisms {sorted(available)}"
                     )
 
-    def _axial_surfprobe_drc(
+    def _local_surfprobe_drc(
         self,
         kind: Literal["kinetic", "thermodynamic"],
         number_of_axial_positions: int,
@@ -192,27 +192,27 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
             for rate_key, rows in rate_rows.items()
         }
 
-    def axial_kinetic_drc(
+    def local_kinetic_drc(
         self,
         number_of_axial_positions: int = 100,
         relative_perturbation: float = _RELATIVE_PERTURBATION,
         run_driver_args: RunDriverArgs | None = None,
     ) -> dict[str, dict[str, np.ndarray]]:
-        return self._axial_surfprobe_drc(
+        return self._local_surfprobe_drc(
             "kinetic",
             number_of_axial_positions,
             run_driver_args=run_driver_args,
             relative_perturbation=relative_perturbation,
         )
 
-    def axial_thermodynamic_drc(
+    def local_thermodynamic_drc(
         self,
         number_of_axial_positions: int = 100,
         mode: Literal["adsorbates", "all"] = "adsorbates",
         absolute_perturbation: float = _DELTA_H,
         run_driver_args: RunDriverArgs | None = None,
     ) -> dict[str, dict[str, np.ndarray]]:
-        return self._axial_surfprobe_drc(
+        return self._local_surfprobe_drc(
             "thermodynamic",
             number_of_axial_positions,
             run_driver_args=run_driver_args,
@@ -220,7 +220,7 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
             absolute_perturbation=absolute_perturbation,
         )
 
-    def axial_reaction_order(
+    def local_reaction_order(
         self,
         carrier_gas: str,
         number_of_axial_positions: int = 100,
@@ -299,7 +299,7 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
         Reruns the full channel for each forward-reaction kinetic perturbation
         (``perturb_kinetic_parameters``), so gas-phase feedback is included.
         Observable keys are gas species names from ``outflux`` (without the ``X``
-        prefix). Return shape matches :meth:`axial_kinetic_drc`:
+        prefix). Return shape matches :meth:`local_kinetic_drc`:
         ``{species: {"z": array, reaction_eq: array, ...}}``.
         """
         # Run base + one channel per forward-reaction kinetic perturbation

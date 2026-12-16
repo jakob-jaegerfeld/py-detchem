@@ -115,7 +115,7 @@ def _setup_no_co_channel() -> Channel:
     )
 
 
-def _assert_axial_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> None:
+def _assert_local_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> None:
     assert drc, "expected non-empty DRC result"
     for rate_key, columns in drc.items():
         assert "z" in columns, rate_key
@@ -128,23 +128,23 @@ def _assert_axial_drc_shape(drc: dict[str, dict[str, np.ndarray]], n_z: int) -> 
         assert np.isfinite(stacked).any(), f"no finite DRC values for {rate_key}"
 
 
-def test_axial_kinetic_drc():
+def test_local_kinetic_drc():
     channel = _setup_no_co_channel()
     n_z = 2
-    drc = channel.axial_kinetic_drc(
+    drc = channel.local_kinetic_drc(
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},
     )
     channel.cleanup()
-    _assert_axial_drc_shape(drc, n_z)
+    _assert_local_drc_shape(drc, n_z)
 
 
-def test_axial_thermodynamic_drc():
+def test_local_thermodynamic_drc():
     channel = _setup_no_co_channel()
     n_z = 2
-    drc = channel.axial_thermodynamic_drc(
+    drc = channel.local_thermodynamic_drc(
         number_of_axial_positions=n_z,
         run_driver_args={"hide_logs": True},
     )
     channel.cleanup()
-    _assert_axial_drc_shape(drc, n_z)
+    _assert_local_drc_shape(drc, n_z)

@@ -1,4 +1,4 @@
-"""DETCHEMSURFPROBE driver and TypedDict parameter schema.
+"""DETCHEMSURFPROBE driver.
 
 Prefer constructing parameters via TypedDict call syntax for IDE autocomplete::
 
@@ -15,33 +15,35 @@ Prefer constructing parameters via TypedDict call syntax for IDE autocomplete::
         species_database=species_db,
     )
 
-Canonical Python field names (``T``, ``p``, ``molefracs``, …). Unit-bearing
-DETCHEM members ``T/K`` and ``p/Pa`` are emitted at render time.
-
-Note: do not enable ``from __future__ import annotations`` here — TypedDict
-needs runtime ``NotRequired`` forms for ``__optional_keys__``.
+Canonical Python field names match SCHEMA primary keys. DETCHEM spaced aliases
+are handled at render time if needed.
 """
 
-import os
 from copy import deepcopy
-from typing import Generator, Tuple, TypedDict, NotRequired, Literal
+from typing import Generator, Literal, Tuple
 
 import numpy as np
-from detchem.DETCHEM_GLOBALS import STDOUT_FILE_NAME
-from detchem.custom_types import SimulationResult, UnityFraction
+
+from detchem.custom_types import SimulationResult
 from detchem.drivers.DetchemDriver import MECHANISM_FILE_NAME, DetchemDriver, RunDriverArgs
+from detchem.drivers.Surfprobe.SurfprobeOutput import SurfprobeOutput
+from detchem.drivers.Surfprobe.SurfprobeParameters import SurfprobeParameters
 from detchem.drivers.Surfprobe.render_surfprobe import parameters_to_application_nodes
-from detchem.drivers.Surfprobe.surfprobe_stdout import parse_surfprobe_stdout
 from detchem.drivers.shared.render_surface_model import ensure_default_surface_model
 from detchem.drivers.shared.surface_model import (
     ChemsurfParams,
     SurfaceModelParameters,
 )
-from detchem.drivers.utils.OutputResources import OutputResources
-from detchem.lib.detchem_node import stringify_detchem_node
 from detchem.drivers.utils.run_multiple import run_multiple
-from detchem.sensitivities.degree_of_rate_control import perturb_kinetic_parameters, drc, _RELATIVE_PERTURBATION, _DELTA_H, \
-    perturb_thermo_parameters, tdrc
+from detchem.lib.detchem_node import stringify_detchem_node
+from detchem.sensitivities.degree_of_rate_control import (
+    _DELTA_H,
+    _RELATIVE_PERTURBATION,
+    drc,
+    perturb_kinetic_parameters,
+    perturb_thermo_parameters,
+    tdrc,
+)
 from detchem.sensitivities.reaction_order import (
     _RELATIVE_PERTURBATION as _REACTION_ORDER_RELATIVE_PERTURBATION,
     perturb_molefracs_with_carrier,
@@ -51,58 +53,7 @@ from detchem.utils.validate_and_parse_unity_fraction import (
     validate_and_parse_unity_fraction,
 )
 
-
-class SurfprobeOutput(OutputResources):
-    """Post-process Surfprobe screen output (no CSV / Tecplot profile)."""
-
-    def __init__(self, cwd: str):
-        super().__init__(cwd)
-        self._coverages_cache: dict[str, float] | None = None
-        self._surface_fluxes_cache: dict[str, float] | None = None
-
-    def _load_coverages(self) -> dict[str, float]:
-        if self._coverages_cache is None:
-            stdout_path = os.path.join(self._cwd, STDOUT_FILE_NAME)
-            with open(stdout_path, "r", encoding="utf-8", errors="replace") as handle:
-                _rates, coverages = parse_surfprobe_stdout(handle.read())
-            self._coverages_cache = coverages
-        return self._coverages_cache
-
-    @property
-    def coverages(self) -> dict[str, float]:
-        """Steady surface coverages from the ``Coverage after`` stdout block."""
-        return self._load_coverages()
-
-    @property
-    def surface_fluxes(self) -> dict[str, float]:
-        if self._surface_fluxes_cache is None:
-            stdout_path = os.path.join(self._cwd, STDOUT_FILE_NAME)
-            with open(stdout_path, "r", encoding="utf-8", errors="replace") as handle:
-                rates, _coverages = parse_surfprobe_stdout(handle.read())
-            self._surface_fluxes_cache = rates
-        return self._surface_fluxes_cache
-
-    def __repr__(self) -> str:
-        return "SurfprobeOutput(available=['coverages'])"
-
-
 type SurfprobeResult = SimulationResult[SurfprobeOutput]
-
-
-class SurfprobeParameters(TypedDict):
-    """Python model of ``surfprobe.inp`` application sections.
-
-    Nested keys mirror DETCHEMSURFPROBE tags. Omit optional sections to let the
-    renderer skip tags (DETCHEM defaults apply). Composition: provide
-    ``molefracs`` or ``massfracs``, not both.
-    """
-
-    T: float | str
-    p: float | str
-    molefracs: NotRequired[UnityFraction]
-    massfracs: NotRequired[UnityFraction]
-    surface: NotRequired[UnityFraction]
-    surface_model: NotRequired[SurfaceModelParameters]
 
 
 class Surfprobe(DetchemDriver[SurfprobeParameters, SurfprobeOutput]):
@@ -393,3 +344,13 @@ class Surfprobe(DetchemDriver[SurfprobeParameters, SurfprobeOutput]):
             + "\n"
         )
         return "surfprobe.inp", content
+
+
+__all__ = [
+    "ChemsurfParams",
+    "Surfprobe",
+    "SurfprobeOutput",
+    "SurfprobeParameters",
+    "SurfprobeResult",
+    "SurfaceModelParameters",
+]

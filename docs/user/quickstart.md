@@ -252,7 +252,7 @@ The CH$_4$ concentration in the packed bed rises and moves closer to the local e
 To see which adsorbates matter most for the CH$_4$ rate, use thermodynamic degree of rate control:
 
 ```python
-tdrc = pbr.axial_thermodynamic_drc(run_driver_args={"hide_logs": True})
+tdrc = pbr.local_thermodynamic_drc(run_driver_args={"hide_logs": True})
 
 df_tdrc = pd.DataFrame(tdrc["rate_CH4"]).set_index("z")
 df_tdrc = df_tdrc.loc[:, df_tdrc.abs().gt(0.05).any()]
@@ -262,7 +262,7 @@ df_tdrc.plot(
 )
 ```
 
-![Axial TDRC for CH4](assets/getting_started/quickstart/pbr_tdrc_CH4.png){ width="60%" }
+![Local TDRC for CH4](assets/getting_started/quickstart/pbr_tdrc_CH4.png){ width="60%" }
 
 `CO-Ni` has the largest |TDRC|. Kinetic DRC instead highlights CHₓ hydrogenation steps — see the [PBR guide](guides/pbr.md) for that analysis.
 
