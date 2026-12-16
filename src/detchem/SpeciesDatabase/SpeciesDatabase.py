@@ -42,6 +42,30 @@ class SpeciesDatabaseEntry():
         # Caches for performance
         self._cache = {}
 
+    def __str__(self) -> str:
+        lines = [
+            "---SpeciesDatabaseEntry---",
+            f"Name: {self.name}",
+            f"Phase: {self.phase}",
+            f"Elements: {self.elements}",
+            f"T range: {self.t_low} / {self.t_jump} / {self.t_high} K",
+            f"Thermo at {Constants.T_std} K:",
+            f"\tHf = {self.get_hf(Constants.T_std) * 1e-3:.3f}e3 J/mol",
+            f"\tS = {self.get_s(Constants.T_std):.3f} J/(mol·K)",
+            f"\tCp = {self.get_cp(Constants.T_std):.3f} J/(mol·K)",
+            f"Sigma: {self.sigma}",
+            f"Coverage-dep Hf: {self.coverage_dep_hf if self.coverage_dep_hf else None}",
+            (
+                f"Transport: geom={self.transportData['geometry_index']}, "
+                f"eps/k={self.transportData['lennard_jones_potential_well_depth']:.3f}, "
+                f"sigma={self.transportData['lennard_jones_collision_diameter']:.3f}, "
+                f"mu={self.transportData['dipole_moment']:.3f}, "
+                f"alpha={self.transportData['polarizability']:.3f}, "
+                f"Z_rot={self.transportData['rotational_relaxation_collision_number']:.3f}"
+            ) if self.transportData else "Transport: None",
+        ]
+        return "\n".join(lines)
+
     def _get_coeffs(self, T: float) -> List[float]:
         """Selects the correct NASA coefficients based on T_jump."""
         if T >= self.t_jump:
@@ -201,6 +225,16 @@ class SpeciesDatabase():
             self.init_from_thermdata(thermdata_content)
         if moldata_content:
             self.init_from_moldata(moldata_content)
+
+    def __str__(self) -> str:
+        lines = [
+            "---SpeciesDatabase---",
+            f"Surface site: {self.surface_site}",
+            f"Default T: {self.default_temperatures[0]} / {self.default_temperatures[1]} / {self.default_temperatures[2]} K",
+            f"Species: {len(self.species)} total, {len(self.get_surface_species())} surface, {sum(1 for s in self.species.values() if s.phase == 'G')} gas",
+            f"Transport data: {sum(1 for s in self.species.values() if s.transportData is not None)} species",
+        ]
+        return "\n".join(lines)
 
     def init_from_thermdata(self, thermdata_content: str):
         lines = thermdata_content.splitlines()

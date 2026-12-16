@@ -142,9 +142,8 @@ For both developer and docs extras: `pip install -e ".[dev,docs]"`.
 - Gas phase mechanisms
 - Load simulation parameters from `.inp` files directly, or even complete folders
 - render cantera mechanism
-- add `.equil()` function to batch driver
-- need a way to watch partial results, when simulation fails
 - API Reference: separate Public API (imports / symbols) from callable functions on instances so instance methods can be documented in detail
+- Render detchem mechanism in new format, instead of legacy fixed width format (reason: significant digits of kinetic parameters)
 
 # Possible Todos
 - Flux-based mechanism reduction
@@ -152,5 +151,5 @@ For both developer and docs extras: `pip install -e ".[dev,docs]"`.
 - GUI
 - Add Basin-Hopping Algorithm
 - Raw execution (without parsing) from code and from cli (basically a path-to-binaries helper)
-- Implement `__str__` functions on the different drivers, driver results, reaction entries and species database entries
+- Implement `__str__` functions on the different drivers, driver results
 - Make Detchem-Adjust part of the package

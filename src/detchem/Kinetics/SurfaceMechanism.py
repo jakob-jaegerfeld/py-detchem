@@ -34,6 +34,19 @@ class SurfaceReactionEntry:
         self.coverage_dep_rxn_orders: Dict[str, float] = {} # Can be added via add_coverage_dependency
         self.parent = parent
 
+    def __str__(self) -> str:
+        lines = [
+            "---SurfaceReactionEntry---",
+            f"Reaction equation: {self.get_equation()}",
+            f"Reaction type: {self.reaction_type}",
+            "Kinetic parameters:",
+            f"\tS0 = {self.kinetics['S0']:.3E}" if self.reaction_type == 'Stick' else f"\tA = {self.kinetics['A']:.3E}",
+            f"\tbeta = {self.kinetics['beta']:.3f}",
+            f"\tEa = {self.kinetics.get('Ea', 0.0) * 1e-3:.3f}e3 J/mol",
+            f"Coverage dependency: {self.coverage_dep_rxn_orders if self.coverage_dep_rxn_orders else None}",
+        ]
+        return "\n".join(lines)
+
     def reactants(self) -> Stoichiometry:
         """Returns stoichiometry dictionary for reactant species."""
         return {s: c for s, c in self.stoichiometry.items() if c < 0}
@@ -599,6 +612,20 @@ class SurfaceMechanism:
         self.metadata: SurfaceMechanismMetadata | None = None
         if mechanism_file_content is not None:
             self.init_from_mechanism_file_content(mechanism_file_content)
+
+    def __str__(self) -> str:
+        lines = [
+            "---SurfaceMechanism---",
+            f"ID: {self.metadata.id if self.metadata else None}",
+            f"Surface name: {self.metadata.surface_name if self.metadata else None}",
+            f"Surface site: {self.metadata.surface_site if self.metadata else None}",
+            f"Site density: {self.surface_site_density:.3E} mol/cm^2",
+            f"Species: {len(self.species_database.species)} total, {len(self.species_database.get_surface_species())} surface, {sum(1 for s in self.species_database.species.values() if s.phase == 'G')} gas",
+            f"Reactions: {len(self.reactions)} (Stick: {sum(1 for r in self.reactions if r.reaction_type == 'Stick')}, Arrhenius: {sum(1 for r in self.reactions if r.reaction_type == 'Arrhenius')})",
+            f"Author: {self.metadata.author if self.metadata else None}",
+            f"DOI: {self.metadata.doi if self.metadata else None}",
+        ]
+        return "\n".join(lines)
 
     @staticmethod
     def list() -> tuple[str, ...]:

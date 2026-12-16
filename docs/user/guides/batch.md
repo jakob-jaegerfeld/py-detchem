@@ -132,3 +132,40 @@ conversion_plot = df_conversion.plot(
 ![Species conversion vs time](../assets/guides/batch/conversion.png){ width="60%" }
 
 Requires `mole=y` and `mole_fraction=y` in `<OUTPUT>`. Result columns are bare gas names (e.g. `CO`). Species with zero initial moles are reported as `0`.
+
+## Utils
+
+### Thermodynamic equilibrium
+
+`Batch.equil()` samples `mole_fractions` along `time`, runs an [Equil](equil.md) simulation at each point
+with the same held properties as the Batch reactor mode, and returns a structured array with `time` as the first column plus the usual equil fields:
+
+| Batch mode | Equil `const` |
+| --- | --- |
+| `V_PROFILE` + `T_PROFILE` | `V`, `T` |
+| `P_PROFILE` + `T_PROFILE` | `p`, `T` |
+| `V_PROFILE` + `CONST_QUANTITY` | `H`, `V` |
+| `P_PROFILE` + `CONST_QUANTITY` | `H`, `p` |
+
+Local `T`, `p` / `V`, and mole fractions come from each sampled row (`T` is the Equil initial temperature when holding `H`). Batch `const_quantity` `H` or `Q` both map to Equil `H`.
+These results can be compared against the Batch trajectory to see how far from thermodynamic equilibrium a kinetically controlled process might be.
+
+```python
+import pandas as pd
+
+batch_equil = batch.equil(
+    run_driver_args={"hide_logs": True}
+)
+df_batch_equil = pd.DataFrame(batch_equil)
+
+x = "time"
+y = "XCO"
+molefracs_plot = df_x.plot(
+    x=x,
+    y=["xCO"],
+    xlabel="time / s",
+    ylabel="mole fraction / —",
+)
+df_batch_equil.plot(x=x, y=y, label=f"{y} (thermodyn. equil.)", ax=molefracs_plot)
+```
+![Kinetic mole fractions vs thermodynamic equilibrium for CO](../assets/guides/batch/equil.png){ width="60%" }

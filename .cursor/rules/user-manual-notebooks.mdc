@@ -1,12 +1,22 @@
 ---
 description: User-manual Jupyter notebooks sync with MkDocs pages and assets
 globs: docs/user/**/*
-alwaysApply: false
+alwaysApply: true
 ---
 
 # User-manual notebooks
 
 Notebooks under `docs/user/notebooks/` are the source of truth for runnable examples and figure regeneration for the matching page under `docs/user/guides/`, `docs/user/utils/`, `docs/user/basics/`, or `docs/user/getting_started/`.
+
+## Hard gate (same change)
+
+**Never** change fenced code examples, Utils/API how-to sections, or figure embeds on a notebook-backed markdown page without updating the matching `docs/user/notebooks/<name>.ipynb` in the **same** change. Driver or feature work that “also updates the guide” still requires the notebook update before the task is done.
+
+- If the markdown shows a plot, the notebook must write the PNG under `docs/user/assets/...` and the markdown must embed it; regenerate the asset before finishing.
+- Markdown fenced blocks are the runnable subset of notebook cells — **omit** only asset I/O (`Path` / `mkdir` / `savefig` / `print("Wrote …")`).
+- Before done: markdown ↔ notebook example code match; assets regenerated if plots changed; notebook header cell asset list updated.
+
+## Conventions
 
 - On every notebook-backed markdown page, put this admonition immediately under the H1 (same title/sentence; only the path/filename changes):
 
@@ -16,8 +26,6 @@ Notebooks under `docs/user/notebooks/` are the source of truth for runnable exam
 ```
 
 - Write committed PNGs to `docs/user/assets/<guides|utils|getting_started|basics>/<name>/` from the notebook via `Path("../assets/...")`, `mkdir`, and `savefig(..., dpi=150, bbox_inches="tight")` (or equivalent render).
-- Mirror setup/plotting code into the markdown fenced blocks, but **omit** asset I/O (`Path` / `mkdir` / `savefig` / `print("Wrote …")`).
 - Embed figures with `![...](../assets/...){ width="..." }`.
 - Prefer a short notebook header cell naming the backed markdown page and listing asset paths.
-- Keep notebook and markdown code in sync; regenerate and commit assets when plots change.
 - Do not list notebooks in `mkdocs.yml` nav.
