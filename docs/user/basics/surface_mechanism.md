@@ -148,7 +148,7 @@ See [Surfprobe](../guides/surfprobe.md) and [Channel](../guides/channel.md) for 
 Round-trip the kinetics to legacy Chemkin-style text (same format restriction as construction):
 
 ```python
-mech.write_mechanism()  # str
+mech.write_mechanism_legacy()  # str
 ```
 
 ## Edit thermo and restore reverse kinetics

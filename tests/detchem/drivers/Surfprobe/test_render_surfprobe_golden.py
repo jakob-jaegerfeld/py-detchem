@@ -10,6 +10,7 @@ from detchem.drivers.Surfprobe import (
     ChemsurfParams,
     Surfprobe,
     SurfprobeParameters,
+    SurfprobeSurface,
     SurfaceModelParameters,
 )
 
@@ -84,3 +85,37 @@ def test_NO_O2_sg_golden() -> None:
         molefracs={"NO2": 0.1, "N2": 0.9},
     )
     _assert_matches_fixture(params, _EXAMPLES / "NO-O2-sg" / "surfprobe.inp")
+
+
+def test_surface_initial_nested_render() -> None:
+    params = SurfprobeParameters(
+        T=1200,
+        p=1.0e5,
+        molefracs={"NO2": 0.1, "N2": "*"},
+        surface=SurfprobeSurface(
+            initial={"PT(s)": "*", "O(s)": 0.1},
+        ),
+    )
+    rendered = _render(params)
+    assert "<SURFACE>" in rendered
+    assert "<INITIAL>" in rendered
+    assert "PT(s) *" in rendered
+    assert "O(s) 0.1" in rendered
+    assert "</INITIAL>" in rendered
+    assert "</SURFACE>" in rendered
+    # Coverages must nest under INITIAL, not sit as bare SURFACE children.
+    surface_block = rendered[rendered.index("<SURFACE>") : rendered.index("</SURFACE>")]
+    assert surface_block.index("<INITIAL>") < surface_block.index("PT(s) *")
+    assert surface_block.index("O(s) 0.1") < surface_block.index("</INITIAL>")
+
+
+def test_surface_without_initial_omitted() -> None:
+    params = SurfprobeParameters(
+        T=1200,
+        p=1.0e5,
+        molefracs={"NO2": 0.1, "N2": "*"},
+        surface=SurfprobeSurface(),
+    )
+    rendered = _render(params)
+    assert "<SURFACE>" not in rendered
+    assert "<INITIAL>" not in rendered

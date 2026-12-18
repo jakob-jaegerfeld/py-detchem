@@ -80,7 +80,28 @@
             </Attribute>
           </value>
         </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\17\thermodynamics_0K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
         <entry key="\misc\fangang\Ru\get_thermodynamic_data\17\thermodynamics_298K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\17\thermodynamics_398K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\17\thermodynamics_498K.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />
@@ -101,6 +122,20 @@
             </Attribute>
           </value>
         </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\18\thermodynamics_398K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\18\thermodynamics_498K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
         <entry key="\misc\fangang\Ru\get_thermodynamic_data\21\thermodynamics_0K.csv">
           <value>
             <Attribute>
@@ -109,6 +144,20 @@
           </value>
         </entry>
         <entry key="\misc\fangang\Ru\get_thermodynamic_data\21\thermodynamics_298K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\21\thermodynamics_398K.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\misc\fangang\Ru\get_thermodynamic_data\21\thermodynamics_498K.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />

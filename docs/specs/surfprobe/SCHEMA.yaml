@@ -17,7 +17,7 @@ notes:
   - "Corpus is a single case: examples/surfprobe/NO-O2-sg/ (manual §6.2 style)."
   - "Example uses unit-bearing members T/K and p/Pa; INPUT.md also lists T/temperature and p/pressure."
   - "CHEMSURF analytical/write_file appear in the example; write_file produces chemsurf.plt (not a driver output field)."
-  - "MASSFRAC, composition balance '*', and optional <SURFACE> initial coverages are manual-only (not in corpus)."
+  - "MASSFRAC, composition balance '*', and optional <SURFACE><INITIAL> coverages are manual-only (not in corpus)."
   - "Washcoat SURFACE-MODEL tags are supported (manual_only): MIXED_DIFF, RANDOM_PORE, MOLECULAR_DIFF, KNUDSEN_DIFF, EFF_MODEL — see _shared/surface-models.md. No Surfprobe corpus case exercises them yet."
   - "Primary structured output is coverages parsed from screen stdout (Coverage after block)."
 
@@ -212,24 +212,30 @@ input:
 
       SURFACE:
         required: false
-        form: species_value_lines
+        form: block
         coverage: manual_only
-        notes: "Optional initial coverages; default from species definition. Not in corpus."
-        keys:
-          species:
-            type: string
-            required: true
-            default: null
-            aliases: []
-            unit: null
+        notes: "Optional surface block; initial coverages live under INITIAL. Default from species definition. Not in corpus."
+        members:
+          INITIAL:
+            required: false
+            form: species_value_lines
             coverage: manual_only
-          coverage_value:
-            type: "float or *"
-            required: true
-            default: null
-            aliases: []
-            unit: null
-            coverage: manual_only
+            notes: "Optional initial coverages (`*` allowed for one species)."
+            keys:
+              species:
+                type: string
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: manual_only
+              coverage_value:
+                type: "float or *"
+                required: true
+                default: null
+                aliases: []
+                unit: null
+                coverage: manual_only
 
 # ---------------------------------------------------------------------------
 # Output

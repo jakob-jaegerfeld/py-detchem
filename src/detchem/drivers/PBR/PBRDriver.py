@@ -98,34 +98,55 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
         mode: Literal["adsorbates", "all"] = "adsorbates",
         absolute_perturbation: float = _DELTA_H,
     ) -> dict[str, dict[str, np.ndarray]]:
+        """Local kinetic/thermodynamic DRC along the bed via Surfprobe.
+
+        Samples gas from ``molefracs`` and surface coverages from ``coverages``
+        (requires ``output.write_coverages=True``).
+        """
         pbr_result = self.run(**run_driver_args if run_driver_args else {})
         if not pbr_result.success:
             raise ValueError("Base simulation did not run successfully")
 
-        # Base simulation result
         molefracs = pbr_result.output.molefracs
+        try:
+            coverages = pbr_result.output.coverages
+        except (FileNotFoundError, OSError) as exc:
+            raise ValueError(
+                "coverages output is required for local Surfprobe sensitivities; "
+                "set output.write_coverages=True"
+            ) from exc
 
-        # Get the axial positions to sample
         z_nodes = molefracs["z"]
         axial_positions = np.linspace(z_nodes[0], z_nodes[-1], number_of_axial_positions)
         nearest_idx = np.abs(z_nodes[:, None] - axial_positions[None, :]).argmin(axis=0)
         axial_nodes = molefracs[nearest_idx]
+        coverage_nodes = coverages[nearest_idx]
 
         from detchem.drivers.Surfprobe import Surfprobe, SurfprobeParameters
 
         species_columns = [
             col_name for col_name in axial_nodes.dtype.names if col_name.startswith("X")
         ]
+        surface_cols = [
+            col
+            for col in coverage_nodes.dtype.names
+            if col in self.species_database.species
+            and self.species_database.species.get(col).phase != "G"
+        ]
         rate_rows: dict[str, list[dict[str, float]]] = {}
 
-        # Createa new Surfprobe instance for each position
-        for node in axial_nodes:
+        for node, cov_node in zip(axial_nodes, coverage_nodes, strict=True):
             surfprobe_params: SurfprobeParameters = {
                 "p": float(node["P"]),
                 "molefracs": {
                     spec_name[1:]: float(node[spec_name]) for spec_name in species_columns
                 },
                 "T": float(node["T_surface"]),
+                "surface": {
+                    "initial": {
+                        spec: float(cov_node[spec]) for spec in surface_cols
+                    }
+                },
             }
             if "surface_model" in self.parameters:
                 surfprobe_params["surface_model"] = self.parameters["surface_model"]
@@ -135,7 +156,6 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
                 surface=self.surface,
             )
 
-            # Run the corresponding (t)drc function on the surfprpbe instance and parse the results
             if kind == "kinetic":
                 drc = surfprobe.kinetic_drc(
                     relative_perturbation=relative_perturbation,
@@ -198,7 +218,8 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
     ) -> dict[str, dict[str, np.ndarray]]:
         """Local apparent reaction orders along the bed via Surfprobe.
 
-        Runs the PBR once, samples gas from the 1D ``molefracs`` profile, and at
+        Runs the PBR once, samples gas from ``molefracs`` and surface coverages
+        from ``coverages`` (requires ``output.write_coverages=True``), and at
         each axial station evaluates :meth:`Surfprobe.reaction_order` with
         ``carrier_gas`` as the diluent for mole-fraction exchange at fixed total
         pressure.
@@ -208,26 +229,45 @@ class PBR(DetchemDriver[PBRParameters, PBROutput]):
             raise ValueError("Base simulation did not run successfully")
 
         molefracs = pbr_result.output.molefracs
+        try:
+            coverages = pbr_result.output.coverages
+        except (FileNotFoundError, OSError) as exc:
+            raise ValueError(
+                "coverages output is required for local Surfprobe sensitivities; "
+                "set output.write_coverages=True"
+            ) from exc
 
         z_nodes = molefracs["z"]
         axial_positions = np.linspace(z_nodes[0], z_nodes[-1], number_of_axial_positions)
         nearest_idx = np.abs(z_nodes[:, None] - axial_positions[None, :]).argmin(axis=0)
         axial_nodes = molefracs[nearest_idx]
+        coverage_nodes = coverages[nearest_idx]
 
         from detchem.drivers.Surfprobe import Surfprobe, SurfprobeParameters
 
         species_columns = [
             col_name for col_name in axial_nodes.dtype.names if col_name.startswith("X")
         ]
+        surface_cols = [
+            col
+            for col in coverage_nodes.dtype.names
+            if col in self.species_database.species
+            and self.species_database.species.get(col).phase != "G"
+        ]
         rate_rows: dict[str, list[dict[str, float]]] = {}
 
-        for node in axial_nodes:
+        for node, cov_node in zip(axial_nodes, coverage_nodes, strict=True):
             surfprobe_params: SurfprobeParameters = {
                 "p": float(node["P"]),
                 "molefracs": {
                     spec_name[1:]: float(node[spec_name]) for spec_name in species_columns
                 },
                 "T": float(node["T_surface"]),
+                "surface": {
+                    "initial": {
+                        spec: float(cov_node[spec]) for spec in surface_cols
+                    }
+                },
             }
             if "surface_model" in self.parameters:
                 surfprobe_params["surface_model"] = self.parameters["surface_model"]

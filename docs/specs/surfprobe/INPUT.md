@@ -59,4 +59,13 @@ Holds either `<MOLEFRAC>` or `<MASSFRAC>` (not both). One species may use `*` in
 
 ### `<SURFACE>` (optional)
 
-Initial surface coverages. When omitted, DETCHEM uses the initial coverages from the species definition. Documented in the manual; **not** present in `examples/surfprobe/NO-O2-sg/`.
+Optional surface block. Initial coverages are specified under nested `<INITIAL>`. When omitted, DETCHEM uses the initial coverages from the species definition. Documented in the manual; **not** present in `examples/surfprobe/NO-O2-sg/`.
+
+#### `<INITIAL>`
+
+| key | type | required | default | aliases | unit |
+| --- | --- | --- | --- | --- | --- |
+| *(line)* species name | string | yes | — | — | — |
+| *(line)* coverage | float or `*` | yes | — | — | — |
+
+One species may use `*` instead of a numeric value to balance coverages to unity.

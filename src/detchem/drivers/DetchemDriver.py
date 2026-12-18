@@ -3,7 +3,7 @@ import os
 import subprocess
 import hashlib
 from abc import abstractmethod
-from typing import Any, Generator, Generic, Tuple, TypedDict, NotRequired
+from typing import Any, Generator, Generic, Literal, Tuple, TypedDict, NotRequired
 
 from detchem.SpeciesDatabase.SpeciesDatabase import SpeciesDatabase
 from detchem.lib.detchem_node import stringify_detchem_node
@@ -21,6 +21,8 @@ MECHANISM_FILE_NAME = "mechanism.inp"
 GASPHASE_MECHANISM_FILE_NAME = "gasphase_mech"
 SPECIES_FILE_NAME = "species.inp"
 SIMULATION_RESULTS_FILE_NAME = "simulation_results.json"
+
+MechFormat = Literal["legacy", "freeform"]
 
 
 class DetchemDriver(Generic[TParameters, TOutput]):
@@ -41,6 +43,7 @@ class DetchemDriver(Generic[TParameters, TOutput]):
     validate_parameters: bool
     surface: dict[str, SurfaceMechanism]
     gasphase: GasPhaseMechanism | None
+    mech_format: MechFormat
 
     # Class vars for running simulations
     cwd: None | str
@@ -54,11 +57,17 @@ class DetchemDriver(Generic[TParameters, TOutput]):
         gasphase: GasPhaseMechanism | None = None,
         species_database: SpeciesDatabase,
         validate_parameters: bool = True,
+        mech_format: MechFormat = "freeform",
     ):
+        if mech_format not in ("legacy", "freeform"):
+            raise ValueError(
+                f"mech_format must be 'legacy' or 'freeform', got {mech_format!r}"
+            )
         self.validate_parameters = validate_parameters
         self.gasphase = gasphase
         self.surface = self._normalize_surface(surface)
         self.species_database = species_database
+        self.mech_format = mech_format
 
         if isinstance(parameters, str):
             self.parameters = self._parse_input_file(parameters)
@@ -99,7 +108,8 @@ class DetchemDriver(Generic[TParameters, TOutput]):
         yield self._render_application_file()
         yield self._render_species_file()
         yield self._render_thermdata()
-        yield from self._render_mechanisms()
+        if self.mech_format == "legacy":
+            yield from self._render_mechanisms()
         yield self._render_mechanism_inp()
         yield self._render_moldata()
 
@@ -169,10 +179,10 @@ class DetchemDriver(Generic[TParameters, TOutput]):
         return "thermdata", self.species_database.write_thermdata()
 
     def _render_mechanism_inp(self) -> Tuple[str, str]:
-        """
-        Render the mechanism file for the simulation.
-        This only include references to the actual mechanism files, which are
-        written by the _render_mechanisms method.
+        """Render ``mechanism.inp`` under ``<MECHANISM>``.
+
+        Legacy mode references sidecar ``*_mech`` files via ``file=``.
+        Freeform mode inlines reaction nodes (no sidecar files).
         """
 
         mechanisms = []
@@ -185,10 +195,20 @@ class DetchemDriver(Generic[TParameters, TOutput]):
                 }
             )
         for name in self.surface.keys():
+            if self.mech_format == "legacy":
+                surface_mechanism_value = [
+                    {"name": "file", "value": f"{name}_mech"}
+                ]
+            else:
+                # Pre-rendered free-form text as an unnamed child (tag body),
+                # not assignment form and not a list of reaction nodes.
+                surface_mechanism_value = [
+                    {"value": self.surface[name].write_mechanism_new()}
+                ]
             mechanisms.append(
                 {
                     "name": f'SURFACE name="{name}"',
-                    "value": [{"name": "file", "value": f"{name}_mech"}]
+                    "value": surface_mechanism_value
                 }
             )
         return MECHANISM_FILE_NAME, stringify_detchem_node(
@@ -201,10 +221,10 @@ class DetchemDriver(Generic[TParameters, TOutput]):
     def _render_mechanisms(self):
         if self.gasphase:
             raise NotImplementedError("Gas-phase mechanism rendering is not implemented yet.")
-            yield GASPHASE_MECHANISM_FILE_NAME, self.gasphase.write_mechanism()
+            yield GASPHASE_MECHANISM_FILE_NAME, self.gasphase.write_mechanism_legacy()
 
         for name, mechanism in self.surface.items():
-            yield f"{name}_mech", mechanism.write_mechanism()
+            yield f"{name}_mech", mechanism.write_mechanism_legacy()
 
     def _render_moldata(self) -> Tuple[str, str]:
         return "moldata", self.species_database.write_moldata()

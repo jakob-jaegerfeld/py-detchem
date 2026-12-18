@@ -33,7 +33,9 @@ def parameters_to_application_nodes(parameters: Mapping[str, Any]) -> list[Detch
     for key in _SURFPROBE_KEY_ORDER:
         if key not in parameters:
             continue
-        surfprobe.append(_render_surfprobe_field(key, parameters[key]))
+        node = _render_surfprobe_field(key, parameters[key])
+        if node is not None:
+            surfprobe.append(node)
 
     for key, value in parameters.items():
         if key in known or key in _SURFPROBE_ROOT_META:
@@ -44,7 +46,7 @@ def parameters_to_application_nodes(parameters: Mapping[str, Any]) -> list[Detch
     return nodes
 
 
-def _render_surfprobe_field(key: str, value: Any) -> DetchemNode:
+def _render_surfprobe_field(key: str, value: Any) -> DetchemNode | None:
     if key == "T":
         return {"name": "T/K", "value": value}
     if key == "p":
@@ -60,7 +62,15 @@ def _render_surfprobe_field(key: str, value: Any) -> DetchemNode:
             "value": [_species_block("MASSFRAC", value)],
         }
     if key == "surface":
-        return _species_block("SURFACE", value)
+        if not isinstance(value, Mapping):
+            return None
+        initial = value.get("initial")
+        if not isinstance(initial, Mapping) or not initial:
+            return None
+        return {
+            "name": "SURFACE",
+            "value": [_species_block("INITIAL", initial)],
+        }
     return _tag(key.upper(), value)
 
 

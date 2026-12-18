@@ -6,6 +6,7 @@ from detchem.drivers.Surfprobe import (
     SurfprobeOutput,
     SurfprobeParameters,
     SurfprobeResult,
+    SurfprobeSurface,
     SurfaceModelParameters,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "SurfprobeOutput",
     "SurfprobeParameters",
     "SurfprobeResult",
+    "SurfprobeSurface",
     "SurfaceModelParameters",
 ]

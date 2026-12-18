@@ -20,14 +20,17 @@ are handled at render time if needed.
 """
 
 from copy import deepcopy
-from typing import Generator, Literal, Tuple
+from typing import Literal
 
 import numpy as np
 
 from detchem.custom_types import SimulationResult
 from detchem.drivers.DetchemDriver import MECHANISM_FILE_NAME, DetchemDriver, RunDriverArgs
 from detchem.drivers.Surfprobe.SurfprobeOutput import SurfprobeOutput
-from detchem.drivers.Surfprobe.SurfprobeParameters import SurfprobeParameters
+from detchem.drivers.Surfprobe.SurfprobeParameters import (
+    SurfprobeParameters,
+    SurfprobeSurface,
+)
 from detchem.drivers.Surfprobe.render_surfprobe import parameters_to_application_nodes
 from detchem.drivers.shared.render_surface_model import ensure_default_surface_model
 from detchem.drivers.shared.surface_model import (
@@ -79,14 +82,6 @@ class Surfprobe(DetchemDriver[SurfprobeParameters, SurfprobeOutput]):
     binary_name = "surfprobe"
     parameters_type = SurfprobeParameters
     output_resources_class = SurfprobeOutput
-
-    def render_input_files(self) -> Generator[Tuple[str, str], None, None]:
-        yield self._render_application_file()
-        yield self._render_species_file()
-        yield self._render_thermdata()
-        yield from self._render_mechanisms()
-        yield self._render_mechanism_inp()
-        yield self._render_moldata()
 
     def _parse_input_file(self, parameters: str) -> SurfprobeParameters:
         raise NotImplementedError(
@@ -352,5 +347,6 @@ __all__ = [
     "SurfprobeOutput",
     "SurfprobeParameters",
     "SurfprobeResult",
+    "SurfprobeSurface",
     "SurfaceModelParameters",
 ]

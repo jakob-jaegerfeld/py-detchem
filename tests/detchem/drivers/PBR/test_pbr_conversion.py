@@ -15,7 +15,7 @@ _FIXTURE = _REPO_ROOT / "examples" / "pbr" / "CPOX"
 def test_conversion_zero_at_inlet_and_matches_fdot_times_x() -> None:
     output = PBROutput(cwd=str(_FIXTURE))
     molefracs = output.molefracs
-    conversion = output.conversion
+    conversion = output.conversions
 
     species = [c for c in molefracs.dtype.names if c.startswith("X")]
     assert "z" in conversion.dtype.names

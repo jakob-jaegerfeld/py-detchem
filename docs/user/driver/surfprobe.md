@@ -50,7 +50,7 @@ With a surface mechanism attached, omitting `surface_model` injects `Fcatgeo=1.0
 | `p` | `float \| str` | *(required)* | Pressure (Pa). |
 | `molefracs` | `dict[str, float\|str]` | omit → DETCHEM | Gas mole fractions (`*` allowed). |
 | `massfracs` | `dict[str, float\|str]` | omit → DETCHEM | Gas mass fractions (`*` allowed). |
-| `surface` | `dict[str, float\|str]` | omit → DETCHEM | Initial surface coverages (`*` allowed). |
+| `surface.initial` | `dict[str, float\|str]` | omit → DETCHEM | Initial surface coverages (`*` allowed). |
 | `surface_model.Fcatgeo` | `float \| str` | `1.0` (if injected) | Catalytic / geometric area factor. |
 | `surface_model.chemsurf.time` | `float \| str` | `1.0` (if injected) | CHEMSURF integration time. |
 | `surface_model.chemsurf.hini` | `float \| str` | omit → DETCHEM | CHEMSURF initial step. |

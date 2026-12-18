@@ -30,7 +30,7 @@ Mechanism container: load/list packs, parse/write mechanism files, look up react
 | `list` / `load` | Discover and load packaged catalog IDs |
 | `as_surface_dict` | `{metadata.surface_name: self}` for drivers |
 | `init_from_mechanism_file_path` / `init_from_mechanism_file_content` | Parse a DETCHEM mechanism |
-| `write_mechanism` | Serialize to DETCHEM mechanism text |
+| `write_mechanism_legacy` | Serialize to DETCHEM mechanism text |
 | `add_reaction` | Append a `SurfaceReactionEntry` |
 | `get_reaction` / `get_reaction_index` | Lookup by stoichiometry |
 | `get_reaction_from_equation` / `get_reaction_index_from_equation` | Lookup by equation string |
@@ -87,7 +87,7 @@ mech.init_from_mechanism_file_path("mechanism")
 
 ```python
 mech = SurfaceMechanism.load("CO_Methanation_over_Ni")
-print(mech.write_mechanism()[:200])
+print(mech.write_mechanism_legacy()[:200])
 ok = mech.is_mechanism_thermodynamically_consistent()
 ```
 

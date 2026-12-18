@@ -12,6 +12,7 @@ from detchem.SpeciesDatabase.SpeciesDatabase import SpeciesDatabaseEntry, Specie
 from detchem.utils.validate_and_parse_unity_fraction import validate_and_parse_unity_fraction
 from detchem.mechanisms._catalog import load_pack
 from detchem.Kinetics.check_surface_mechanism_validity import check_surface_mechanism_validity
+from detchem.lib.detchem_node import DetchemNode, stringify_detchem_node
 
 
 @dataclass(frozen=True)
@@ -440,6 +441,21 @@ class SurfaceReactionEntry:
 
         return eq_str
 
+    def get_equation_freeform(self) -> str:
+        """Space-separated reaction string for free-form DETCHEM input (manual §3.7)."""
+        reac_list = []
+        for spec, coeff in self.stoichiometry.items():
+            if coeff < 0:
+                reac_list.extend([spec] * abs(int(coeff)))
+
+        prod_list = []
+        for spec, coeff in self.stoichiometry.items():
+            if coeff > 0:
+                prod_list.extend([spec] * int(coeff))
+
+        # Irreversible '>' only (same policy as get_equation / legacy writer).
+        return " + ".join(reac_list) + " > " + " + ".join(prod_list)
+
     def get_reaction_enthalpy(self, T: float) -> float:
         return self.parent.species_database.get_reaction_enthalpy(self.stoichiometry, T)
 
@@ -865,7 +881,7 @@ class SurfaceMechanism:
             target_spec = self.species_database.get_species(target)
             target_spec.coverage_dep_hf = effectors
 
-    def write_mechanism(self) -> str:
+    def write_mechanism_legacy(self) -> str:
         output = ["SURFACE MECHANISM"]  # Documentation: First line must begin with SURF
 
         for rxn in self.reactions:
@@ -924,6 +940,80 @@ class SurfaceMechanism:
 
         output.append("END")
         return "\n".join(output)
+
+    def write_mechanism_new(self) -> str:
+        """Serialize free-form reactions as DETCHEM input text."""
+        # Use typing.List: classmethod ``list`` shadows the builtin in this class body.
+        detchem_nodes: List[DetchemNode] = []
+
+        for rxn in self.reactions:
+            node: DetchemNode = {}
+            # Append later for less type warnings
+            value: List[DetchemNode] = []
+
+            # 1. Handle STICK prefix line
+            if rxn.reaction_type == 'Stick':
+                node['name'] = "STICK"
+            else:
+                node['name'] = "REACTION"
+
+            value.append({"value": rxn.get_equation_freeform()})
+
+            # Fetch A or S0 based on reaction type
+            if rxn.reaction_type == 'Arrhenius':
+                value.append({"name": "A/cm_units", "value": rxn.kinetics.get('A')})
+            else:
+                value.append({"name": "S0", "value": rxn.kinetics.get('S0')})
+            value.append({"name": "beta", "value":rxn.kinetics.get('beta', 0.0)})
+            value.append({"name": "Ea/J_mol", "value":rxn.kinetics.get('Ea',0.0)})
+
+            coverage_deps: Dict[str, Dict[str, float]] = {} # {species_name: {'mu': float, 'epsilon': float}}
+            # Iterate over all the reactants to find species with coverage dependant formation enthalpies
+            for spec, coeff in rxn.stoichiometry.items():
+                if coeff < 0:
+                    sp = self.species_database.get_species(spec)
+                    if hasattr(sp, 'coverage_dep_hf') and sp.coverage_dep_hf:
+                        for dep_spec, epsilon in sp.coverage_dep_hf.items():
+                            if dep_spec not in coverage_deps:
+                                coverage_deps[dep_spec] = {
+                                    'mu': 0.0,
+                                    'epsilon': 0.0
+                                }
+
+                            mu: float = rxn.coverage_dep_rxn_orders.get(dep_spec, 0.0)
+                            coverage_deps[dep_spec]['mu'] += mu
+                            # Scale cov. dependant formation enthalpy by the stoichiometric coefficient of the reactant species
+                            # Negative sign, because reactants have negative stoichiometric coefficients
+                            coverage_deps[dep_spec]['epsilon'] += - epsilon * coeff
+            # Iterate over all the coverage dependent reaction orders and add them to the coverage_deps dictionary if they are not already present
+            for dep_spec, mu in rxn.coverage_dep_rxn_orders.items():
+                if dep_spec not in coverage_deps:
+                    coverage_deps[dep_spec] = {
+                        'mu': mu,
+                        'epsilon': 0.0
+                    }
+                else:
+                    coverage_deps[dep_spec]['mu'] = mu
+
+            for spec, dep in coverage_deps.items():
+                mu_val = dep.get('mu', 0.0)
+                eps_val = dep.get('epsilon', 0.0)
+                if mu_val == 0.0 and eps_val == 0.0:
+                    continue
+                cov_parts = [spec]
+                if mu_val != 0.0:
+                    cov_parts.append(f"mu={mu_val}")
+                if eps_val != 0.0:
+                    cov_parts.append(f"epsilon={eps_val} [J/mol]")
+                value.append({
+                    "name": "COV",
+                    "value": [{"value": " ".join(cov_parts)}],
+                })
+
+            node["value"] = value
+            detchem_nodes.append(node)
+
+        return stringify_detchem_node(detchem_nodes)
 
     # def rate_constants(self, T_std: float) -> List[float]:
     #     """Returns a list of rate constants for all reactions at standard conditions."""

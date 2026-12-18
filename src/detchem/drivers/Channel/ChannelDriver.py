@@ -134,25 +134,34 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
         if not channel_result.success:
             raise ValueError("Base simulation did not run successfully")
 
-        outg = channel_result.output.outg
-        # Sort by z ascending, then r descending so first occurrence per z has max r
-        order = np.lexsort((-outg["r"], outg["z"]))
-        sorted_outg = outg[order]
+        # outs hold both the gas phase mole fractions and the surface coverage we need for the surfprobe runs
+        try:
+            outs = channel_result.output.outs
+        except (FileNotFoundError, OSError) as exc:
+            raise ValueError(
+                "outs output is required for local Surfprobe sensitivities; "
+                "set output.outs=True"
+            ) from exc
 
-        # Find index of first appearance of each unique z
-        _, first_idx = np.unique(sorted_outg["z"], return_index=True)
-        wall_nodes = sorted_outg[first_idx]
-
-        z_wall = wall_nodes["z"]
+        z_wall = outs["z"]
         axial_positions = np.linspace(z_wall[0], z_wall[-1], number_of_axial_positions)
         nearest_idx = np.abs(z_wall[:, None] - axial_positions[None, :]).argmin(axis=0)
-        wall_nodes = wall_nodes[nearest_idx]
+        wall_nodes = outs[nearest_idx]
 
         from detchem.drivers.Surfprobe import Surfprobe, SurfprobeParameters
 
-        species_columns = [
-            col_name for col_name in wall_nodes.dtype.names if col_name.startswith("X")
+        gas_phase_mole_fracs_columns = [
+            col_name for col_name in wall_nodes.dtype.names
+            if col_name.startswith("X")
+               and col_name[1:] in self.species_database.species
+               and self.species_database.species.get(col_name[1:]).phase != "S"
         ]
+        surface_species_coverages_columns = [
+            col_name for col_name in wall_nodes.dtype.names
+            if col_name in self.species_database.species
+               and self.species_database.species.get(col_name).phase != "G"
+        ]
+
         rate_rows: dict[str, list[dict[str, float]]] = {}
         for node in wall_nodes:
             surfprobe = Surfprobe(
@@ -160,9 +169,10 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
                     surface_model=self.parameters["surface_model"],
                     p=self.parameters["inlet"].get("p", 1e5),  # Pa
                     molefracs={
-                        spec_name[1:]: node[spec_name] for spec_name in species_columns
+                        spec_name[1:]: node[spec_name] for spec_name in gas_phase_mole_fracs_columns
                     },
                     T=node["T"],
+                    surface={"initial": {surface_species:float(node[surface_species]) for surface_species in surface_species_coverages_columns}},
                 ),
                 species_database=self.species_database,
                 surface=self.surface,
@@ -229,31 +239,45 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
     ) -> dict[str, dict[str, np.ndarray]]:
         """Local apparent reaction orders along the channel wall via Surfprobe.
 
-        Runs the channel once, samples wall gas from ``outg``, and at each axial
-        station evaluates :meth:`Surfprobe.reaction_order` with ``carrier_gas`` as the
+        Runs the channel once, samples wall gas and surface coverages from
+        ``outs`` (requires ``output.outs=True``), and at each axial station
+        evaluates :meth:`Surfprobe.reaction_order` with ``carrier_gas`` as the
         diluent for mole-fraction exchange at fixed total pressure.
         """
         channel_result = self.run(**run_driver_args if run_driver_args else {})
         if not channel_result.success:
             raise ValueError("Base simulation did not run successfully")
 
-        outg = channel_result.output.outg
-        order = np.lexsort((-outg["r"], outg["z"]))
-        sorted_outg = outg[order]
+        # outs hold both the gas phase mole fractions and the surface coverage
+        try:
+            outs = channel_result.output.outs
+        except (FileNotFoundError, OSError) as exc:
+            raise ValueError(
+                "outs output is required for local Surfprobe sensitivities; "
+                "set output.outs=True"
+            ) from exc
 
-        _, first_idx = np.unique(sorted_outg["z"], return_index=True)
-        wall_nodes = sorted_outg[first_idx]
-
-        z_wall = wall_nodes["z"]
+        z_wall = outs["z"]
         axial_positions = np.linspace(z_wall[0], z_wall[-1], number_of_axial_positions)
         nearest_idx = np.abs(z_wall[:, None] - axial_positions[None, :]).argmin(axis=0)
-        wall_nodes = wall_nodes[nearest_idx]
+        wall_nodes = outs[nearest_idx]
 
         from detchem.drivers.Surfprobe import Surfprobe, SurfprobeParameters
 
-        species_columns = [
-            col_name for col_name in wall_nodes.dtype.names if col_name.startswith("X")
+        gas_phase_mole_fracs_columns = [
+            col_name
+            for col_name in wall_nodes.dtype.names
+            if col_name.startswith("X")
+            and col_name[1:] in self.species_database.species
+            and self.species_database.species.get(col_name[1:]).phase != "S"
         ]
+        surface_species_coverages_columns = [
+            col_name
+            for col_name in wall_nodes.dtype.names
+            if col_name in self.species_database.species
+            and self.species_database.species.get(col_name).phase != "G"
+        ]
+
         rate_rows: dict[str, list[dict[str, float]]] = {}
         for node in wall_nodes:
             surfprobe = Surfprobe(
@@ -261,9 +285,16 @@ class Channel(DetchemDriver[ChannelParameters, ChannelOutput]):
                     surface_model=self.parameters["surface_model"],
                     p=self.parameters["inlet"].get("p", 1e5),  # Pa
                     molefracs={
-                        spec_name[1:]: node[spec_name] for spec_name in species_columns
+                        spec_name[1:]: node[spec_name]
+                        for spec_name in gas_phase_mole_fracs_columns
                     },
                     T=node["T"],
+                    surface={
+                        "initial": {
+                            surface_species: float(node[surface_species])
+                            for surface_species in surface_species_coverages_columns
+                        }
+                    },
                 ),
                 species_database=self.species_database,
                 surface=self.surface,

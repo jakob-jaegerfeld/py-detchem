@@ -70,7 +70,7 @@ class PBROutput(OutputResources):
         return self._plt("PBR-concentrations00001.plt")
 
     @property
-    def conversion(self) -> IParsedCSV:
+    def conversions(self) -> IParsedCSV:
         """Species conversion along the bed from molar flows ``fdot * X``.
 
         Uses the 1D ``PBR-molefracs`` profile (no radial integration). For each

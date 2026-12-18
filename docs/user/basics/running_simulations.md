@@ -90,10 +90,29 @@ py-detchem can export the same files the DETCHEM binaries consume.
 ### Chemistry writers
 
 ```python
-mech_text = mech.write_mechanism()  # legacy Chemkin-style (fixed-column) format
+mech_text = mech.write_mechanism_legacy()  # legacy Chemkin-style (fixed-column) format
+# mech.write_mechanism_new()  # free-form <REACTION>/<STICK> text
 thermdata = spec_db.write_thermdata()
 moldata = spec_db.write_moldata()
 ```
+
+### Mechanism format on the driver
+
+Pass `mech_format` when constructing a driver (default `"freeform"`):
+
+- `"freeform"` — inlines reactions under `<MECHANISM>` / `<SURFACE>` in `mechanism.inp` (no `*_mech` sidecars)
+- `"legacy"` — writes sidecar `*_mech` files and references them from `mechanism.inp` via `file=`
+
+```python
+driver = Surfprobe(
+    parameters=...,
+    surface=mech,
+    species_database=spec_db,
+    mech_format="legacy",  # opt into classic sidecar files
+)
+```
+
+The same setting is used for `render_input_files()`, hashing, and `.run()`.
 
 ### Full driver input set
 

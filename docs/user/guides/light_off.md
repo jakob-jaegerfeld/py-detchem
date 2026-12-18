@@ -21,12 +21,12 @@ spec_db = mech.species_database
 
 ## Temperature grid
 
-Sweep from 500 K to 1300 K and sample 50 temperatures.
+Sweep from 500 K to 1200 K and sample 50 temperatures.
 
 ```python
 import numpy as np
 
-temps = np.linspace(500.0, 1300.0, 50)
+temps = np.linspace(500.0, 1200.0, 50)
 ```
 
 ## Build one PBR per temperature

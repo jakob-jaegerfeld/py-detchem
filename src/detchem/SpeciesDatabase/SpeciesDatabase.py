@@ -27,7 +27,7 @@ class SpeciesDatabaseEntry():
     def __init__(self, name:str, elements: Dict[str, int], phase: str, t_low: float, t_high: float, t_jump: float, nasa_high: List[float], nasa_low: List[float], sigma: int = 0):
         self.name = name
         self.elements = elements
-        self.phase = phase
+        self.phase = phase # "S" or "G"
         self.t_low = t_low
         self.t_high = t_high
         self.t_jump = t_jump
@@ -894,7 +894,7 @@ if __name__ == "__main__":
         print(f"Products: {first_rxn.products()}")
 
     # Test mechanism generation and write to file
-    generated_mech = mech_db.write_mechanism()
+    generated_mech = mech_db.write_mechanism_legacy()
     with open('generated_mech.txt', 'w') as f:
         f.write(generated_mech)
 
@@ -978,7 +978,7 @@ END
         )
 
     # String round-trip: write (kJ .3F) then re-parse must recover the same J/mol deps.
-    mech_string_roundtrip = mech_db.write_mechanism()
+    mech_string_roundtrip = mech_db.write_mechanism_legacy()
     spec_db_rt = SpeciesDatabase(surface_site='Pd(s)')
     spec_db_rt.init_from_thermdata(thermdata)
     mech_db_rt = SurfaceReactionMechanismDatabase(spec_db_rt, surface_site_density=2.09e-9)
